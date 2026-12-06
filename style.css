@@ -1,0 +1,588 @@
+/* =========================================================
+   1. FONT LOCALE (Nighty Font) E VARIABILI GLOBALI
+   ========================================================= */
+@font-face {
+  font-family: 'Nighty Font';
+  src: url('fonts/Nightydemo.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette colori */
+  --color-bg: #f2f2ed;
+  --color-text: #1c1d21;
+  --color-primary: #d92200;
+  --color-secondary: #920004;
+  --color-tertiary: #5a0006;
+
+  /* Font */
+  --font-display: 'Nighty Font', Georgia, serif;
+  --font-body: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Misure layout */
+  --container-max: 1200px;
+}
+
+/* =========================================================
+   2. RESET E ACCESSIBILITÀ DI BASE
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  background-color: var(--color-text);
+  color: var(--color-bg);
+  padding: 0.75rem 1rem;
+  z-index: 1000;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* =========================================================
+   3. STICKY HEADER FLOTTANTE (Mobile/Tablet vs Desktop)
+   ========================================================= */
+.site-header {
+  position: sticky;
+  top: 1rem;
+  z-index: 500;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Riquadro stondato Hamburger (375px e 768px) */
+.menu-toggle {
+  pointer-events: auto;
+  width: 3.15rem;
+  height: 3.15rem;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background-color: var(--color-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 6px 18px rgba(28, 29, 33, 0.18);
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.menu-toggle:hover {
+  background-color: var(--color-tertiary);
+}
+
+.hamburger-line {
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--color-bg);
+}
+
+/* Navbar desktop nascosta su 375px e 768px */
+.desktop-nav {
+  display: none;
+}
+
+/* =========================================================
+   4. MENU LATERALE MOBILE/TABLET A DESTRA (375px e 768px)
+   ========================================================= */
+.nav-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 900;
+  background-color: rgba(28, 29, 33, 0.45);
+}
+
+.nav-backdrop[hidden] {
+  display: none;
+}
+
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(94vw, 410px);
+  height: 100vh;
+  z-index: 1000;
+  background-color: var(--color-secondary);
+  color: var(--color-bg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 30px rgba(28, 29, 33, 0.35);
+}
+
+.mobile-nav[hidden] {
+  display: none;
+}
+
+.nav-top {
+  min-height: 7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-close {
+  background: transparent;
+  border: none;
+  color: var(--color-bg);
+  cursor: pointer;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.menu-close:hover {
+  color: var(--color-tertiary);
+  transform: scale(1.08);
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.nav-list > li > a,
+.nav-submenu-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4.5vw, 1.8rem);
+  font-weight: normal;
+  line-height: 1.2;
+  color: var(--color-bg);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.nav-list > li > a:hover,
+.nav-submenu-toggle:hover,
+.nav-sublist a:hover {
+  color: var(--color-tertiary);
+  font-weight: normal;
+}
+
+.submenu-arrow {
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.nav-submenu-toggle[aria-expanded="true"] .submenu-arrow {
+  transform: rotate(180deg);
+}
+
+.nav-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0.15rem 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nav-sublist[hidden] {
+  display: none;
+}
+
+.nav-sublist a {
+  display: block;
+  padding: 0.5rem 1.75rem 0.5rem 3rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 4vw, 1.5rem);
+  font-weight: normal;
+  line-height: 1.2;
+  color: var(--color-bg);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.mobile-nav a:focus-visible,
+.mobile-nav button:focus-visible {
+  outline: 2px solid var(--color-bg);
+  outline-offset: -4px;
+}
+
+/* =========================================================
+   5. HERO A TUTTO SCHERMO
+   ========================================================= */
+.hero-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--color-text);
+  border-bottom: 1.5px solid var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2rem 1.25rem;
+}
+
+.hero-backdrop-placeholder {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.hero-center-title {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 13vw, 10rem);
+  line-height: 0.95;
+  color: var(--color-bg);
+  text-align: center;
+  user-select: none;
+  min-height: 1em;
+}
+
+/* Stato singola lettera durante l'animazione */
+.hero-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.22s ease;
+}
+
+.hero-char.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-bg);
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: 50%;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.scroll-hint svg {
+  display: block;
+}
+
+.scroll-hint:hover {
+  background-color: var(--color-tertiary);
+  color: var(--color-bg);
+  transform: translateX(-50%) translateY(3px);
+}
+
+/* =========================================================
+   6. SEZIONE INTRODUTTIVA (H1 + Descrizione centrata)
+   ========================================================= */
+.intro-section {
+  padding-top: 4.5rem;
+  padding-bottom: 4.5rem;
+  border-bottom: 1.5px solid var(--color-text);
+  text-align: center;
+}
+
+.intro-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+  font-weight: normal;
+  letter-spacing: 0.025em;
+  line-height: 0.8;
+  color: var(--color-text);
+  margin: 0 auto 1.75rem;
+  max-width: 24ch;
+}
+
+/* Impedisce alle parole animate di spezzarsi a metà a fine riga */
+.intro-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.intro-text {
+  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+  line-height: 1.7;
+  color: var(--color-text);
+  margin: 0 auto;
+  max-width: 58ch;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.intro-text.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================
+   7. FOOTER
+   ========================================================= */
+
+.site-footer {
+  border-top: 1.5px solid var(--color-text);
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.site-footer p {
+  margin: 0.35rem 0;
+}
+
+.footer-credits {
+  color: var(--color-tertiary);
+}
+
+/* =========================================================
+   8. BREAKPOINT RESPONSIVE (768px Tablet e 1280px Desktop)
+   ========================================================= */
+@media (min-width: 768px) {
+  .container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .site-header {
+    top: 1.5rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .intro-section {
+    padding-top: 5.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .movies-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  /* Sparisce l'hamburger e compare la navbar a pillola sticky */
+  .menu-toggle,
+  .mobile-nav,
+  .nav-backdrop {
+    display: none !important;
+  }
+
+  .site-header {
+    top: 1.5rem;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .desktop-nav {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 880px;
+    min-height: 3.75rem;
+    background-color: var(--color-primary);
+    border-radius: 9999px;
+    padding: 0.6rem 2.25rem 0.6rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(28, 29, 33, 0.18);
+  }
+
+  /* Badge brand a sinistra dentro la pillola */
+  .desktop-brand {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.4rem;
+    border-radius: 9999px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+
+  .desktop-brand:hover {
+    color: var(--color-primary);
+  }
+
+  .desktop-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 2.25rem;
+  }
+
+  .desktop-nav-list > li > a,
+  .desktop-dropdown-toggle {
+    background: transparent;
+    border: none;
+    padding: 0.4rem 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-bg);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+
+  .desktop-nav-list > li > a:hover,
+  .desktop-dropdown-toggle:hover {
+    color: var(--color-tertiary);
+  }
+
+  .desktop-nav-list > li > a:focus-visible,
+  .desktop-dropdown-toggle:focus-visible,
+  .desktop-brand:focus-visible {
+    outline: 2px solid var(--color-bg);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  .dropdown-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .desktop-dropdown-toggle[aria-expanded="true"] .dropdown-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Tendina desktop per Generi e Durata in colore primario */
+  .desktop-dropdown {
+    position: relative;
+  }
+
+  .desktop-sublist {
+    position: absolute;
+    top: calc(100% + 1.15rem);
+    left: 0;
+    min-width: 165px;
+    list-style: none;
+    margin: 0;
+    padding: 0.65rem 0;
+    background-color: var(--color-primary);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(28, 29, 33, 0.22);
+    z-index: 600;
+  }
+
+  .desktop-sublist[hidden] {
+    display: none;
+  }
+
+  .desktop-sublist a {
+    display: block;
+    padding: 0.55rem 1.25rem;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-bg);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .desktop-sublist a:hover {
+    color: var(--color-tertiary);
+  }
+
+  .desktop-sublist a:focus-visible {
+    outline: 2px solid var(--color-bg);
+    outline-offset: -3px;
+  }
+
+  .movies-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+}
