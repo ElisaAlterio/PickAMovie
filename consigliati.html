@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consigliati per te — Pick A Movie</title>
+  <meta name="description" content="Ricevi consigli personalizzati partendo da un film che hai già amato.">
+
+  <!-- Font Open Sans da Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Foglio di stile condiviso -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <a href="#contenuto-principale" class="skip-link">Vai al contenuto principale</a>
+
+  <!-- STICKY HEADER FLOTTANTE -->
+  <header class="site-header">
+    <!-- Pulsante Hamburger sticky (375px e 768px) -->
+    <button 
+      type="button" 
+      class="menu-toggle" 
+      aria-label="Apri menu di navigazione" 
+      aria-expanded="false" 
+      aria-controls="mobile-nav">
+      <span class="hamburger-line" aria-hidden="true"></span>
+      <span class="hamburger-line" aria-hidden="true"></span>
+      <span class="hamburger-line" aria-hidden="true"></span>
+    </button>
+
+    <!-- Floating Pill Navbar sticky (da 1280px) -->
+    <nav class="desktop-nav" aria-label="Navigazione principale desktop">
+      <a href="index.html" class="desktop-brand">Pick A Movie</a>
+
+      <ul class="desktop-nav-list">
+        <li><a href="index.html">Home</a></li>
+
+        <li class="desktop-dropdown">
+          <button 
+            type="button" 
+            class="desktop-dropdown-toggle" 
+            aria-expanded="false" 
+            aria-controls="desktop-catalogo-menu">
+            <span>Catalogo</span>
+            <svg class="dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <ul id="desktop-catalogo-menu" class="desktop-sublist" hidden>
+            <li><a href="generi.html">Generi</a></li>
+            <li><a href="durata.html">Durata</a></li>
+          </ul>
+        </li>
+
+        <li><a href="consigliati.html" aria-current="page">Consigliati per te</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Sfondo oscurato cliccabile dietro al menu mobile -->
+  <div id="nav-backdrop" class="nav-backdrop" hidden></div>
+
+  <!-- MENU LATERALE A DESTRA (375px e 768px) -->
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Navigazione principale mobile" hidden>
+    <div class="nav-top">
+      <button type="button" class="menu-close" aria-label="Chiudi menu di navigazione">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <ul class="nav-list">
+      <li><a href="index.html">Home</a></li>
+
+      <li class="nav-group">
+        <button 
+          type="button" 
+          class="nav-submenu-toggle" 
+          aria-expanded="false" 
+          aria-controls="mobile-catalogo-sublist">
+          <span>Catalogo</span>
+          <svg class="submenu-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <ul id="mobile-catalogo-sublist" class="nav-sublist" hidden>
+          <li><a href="generi.html">Generi</a></li>
+          <li><a href="durata.html">Durata</a></li>
+        </ul>
+      </li>
+
+      <li><a href="consigliati.html" aria-current="page">Consigliati per te</a></li>
+    </ul>
+  </nav>
+
+  <main id="contenuto-principale">
+    <section class="page-section">
+      <div class="container">
+        <h1 class="page-title">Consigliati per te</h1>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Pick A Movie</strong> — Guida alla scelta dei film su Netflix Italia. Progetto d'esame Ipermedia e AI.</p>
+      <p class="footer-credits">Font titoli: Nighty Font. Font testi: Open Sans (Google Fonts, licenza OFL).</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

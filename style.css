@@ -413,7 +413,27 @@ body {
 }
 
 /* =========================================================
-   8. BREAKPOINT RESPONSIVE (768px Tablet e 1280px Desktop)
+   8. INTESTAZIONE PAGINE INTERNE (Generi, Durata, Consigliati)
+   ========================================================= */
+.page-section {
+  padding-top: 6.5rem;
+  padding-bottom: 4rem;
+  min-height: 75vh;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-weight: normal;
+  letter-spacing: 0.025em;
+  line-height: 1.05;
+  color: var(--color-text);
+  margin: 0;
+  text-align: center;
+}
+
+/* =========================================================
+   9. BREAKPOINT RESPONSIVE (768px Tablet e 1280px Desktop)
    ========================================================= */
 @media (min-width: 768px) {
   .container {
@@ -585,4 +605,332 @@ body {
     grid-template-columns: repeat(4, 1fr);
     gap: 2rem;
   }
+
+  .page-section {
+    padding-top: 8rem;
+  }
+  }
+
+/* =========================================================
+   PAGINA GENERI (375px, 768px, 1280px)
+   ========================================================= */
+.page-section {
+  padding-top: 1.25rem;
+  padding-bottom: 4rem;
+  min-height: 75vh;
+}
+
+.generi-header {
+  text-align: left;
+  margin-bottom: 2rem;
+  padding-right: 4rem;
+}
+
+.generi-header .page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1;
+  text-align: left;
+  margin: 0 0 1rem 0;
+}
+
+.generi-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--color-text);
+  margin: 0;
+  max-width: 58ch;
+  text-align: left;
+}
+
+.generi-list {
+  list-style: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--color-text);
+}
+
+.generi-item {
+  width: 100%;
+  background-color: var(--color-bg);
+  border-bottom: 3px solid var(--color-text);
+}
+
+/* Pulsante riga genere */
+.generi-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: none;
+  padding: 1.15rem 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.generi-toggle-inner,
+.generi-panel-inner {
+  display: block;
+  width: 100%;
+  max-width: var(--container-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+/* Hover solo quando il box è chiuso */
+.generi-item:not(.is-open) .generi-toggle:hover,
+.generi-item:not(.is-open) .generi-toggle:focus-visible {
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+}
+
+/* Quando il box è aperto torna ai colori iniziali (sfondo + testi) */
+.generi-item.is-open .generi-toggle {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Pannello espandibile verso il basso */
+.generi-panel {
+  width: 100%;
+  background-color: var(--color-bg);
+  padding-top: 0.5rem;
+  padding-bottom: 2.25rem;
+}
+
+.generi-panel[hidden] {
+  display: none;
+}
+
+/* Griglia locandine (2 colonne su 375px) */
+.film-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+/* Card rettangolare con bordi stondati */
+.film-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border: none;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--color-bg);
+  text-align: left;
+  display: block;
+  transition: transform 0.2s ease, background-color 0.25s ease;
+}
+
+.film-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Foto locandina a pieno riquadro */
+.film-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+/* Stato scheda dettagli (nascosta finché non si clicca) */
+.film-info {
+  position: absolute;
+  inset: 0;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  background-color: var(--color-tertiary);
+  color: var(--color-bg);
+  font-family: var(--font-body);
+  opacity: 0;
+  visibility: hidden;
+  overflow-y: auto;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+/* Quando si clicca sulla card: sparisce la foto e compare lo sfondo terziario con i testi */
+.film-card.is-flipped {
+  background-color: var(--color-tertiary);
+}
+
+.film-card.is-flipped .film-poster {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.film-card.is-flipped .film-info {
+  opacity: 1;
+  visibility: visible;
+}
+
+.film-info-title {
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-bg);
+  margin: 0;
+}
+
+.film-info-meta {
+  font-family: var(--font-body);
+  font-size: clamp(0.8rem, 1.1vw, 0.9rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-bg);
+  margin: 0;
+}
+
+.film-info-desc {
+  font-family: var(--font-body);
+  font-size: clamp(0.78rem, 1.05vw, 0.88rem);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--color-bg);
+  margin: 0.25rem 0 0 0;
+}
+
+/* Tablet (768px -> 4 colonne) */
+@media (min-width: 768px) {
+  .page-section {
+    padding-top: 1.75rem;
+  }
+
+  .generi-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .generi-toggle {
+    padding-top: 1.35rem;
+    padding-bottom: 1.35rem;
+  }
+
+  .generi-toggle-inner,
+  .generi-panel-inner {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .film-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.35rem;
+  }
+
+  .film-info {
+    padding: 1.15rem;
+  }
+}
+
+/* Desktop (1280px) */
+@media (min-width: 1280px) {
+  .page-section {
+    padding-top: 8rem;
+  }
+
+  .page-section > .container {
+    max-width: none;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .generi-header {
+    padding-right: 0;
+    margin-bottom: 3rem;
+  }
+
+  .generi-toggle-inner,
+  .generi-panel-inner {
+    max-width: none;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+
+  .film-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
+  }
+
+  .film-info {
+    padding: 1.35rem;
+  }
+
+  /* Solo da 1280px: passaggio a card informativa tramite hover (e tastiera) */
+  .film-card {
+    cursor: default;
+  }
+
+  .film-card:hover,
+  .film-card:focus-visible {
+    background-color: var(--color-tertiary);
+  }
+
+  .film-card:hover .film-poster,
+  .film-card:focus-visible .film-poster,
+  .film-card:hover .film-saga-badge,
+  .film-card:focus-visible .film-saga-badge {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .film-card:hover .film-info,
+  .film-card:focus-visible .film-info {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+  /* Box "Saga" nell'angolo in basso a destra della card */
+.film-saga-badge {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.film-card.is-flipped .film-saga-badge {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Anno e Regista su righe separate */
+.film-info-year,
+.film-info-director {
+  font-family: var(--font-body);
+  font-size: clamp(0.8rem, 1.1vw, 0.9rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-bg);
+  margin: 0;
 }

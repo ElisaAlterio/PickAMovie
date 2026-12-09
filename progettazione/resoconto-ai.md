@@ -1,0 +1,45 @@
+# Sessione 1
+Ho utilizzato come chatbot Gemini per impostare la struttura iniziale del sito, dopo aver stabilito lo stile e la palette da usare.  
+Ho realizzato la home page, con navbar che varia in base alla viewport: menù hamburger per 375 e 768px, e floating navigation bar per 1280px.
+Creato un file javascript per le animazioni del menù a tendina e dei testi.
+
+Problemi risolti:
+* **Resa grafica del pulsante freccia nella hero:** Il carattere testuale `↓` risultava decentrato e troppo spesso; risolto sostituendolo con un'icona SVG centrata tramite Flexbox.
+* **Variazione indesiderata dello spessore del font al passaggio del mouse nel menu:** Il tag `<button>` del sottomenu applicava una sintesi grassetto automatica e l'hover sembrava assottigliare il tratto di *Nighty Font*; risolto impostando esplicitamente `font-weight: 400` e `font-synthesis: none` su tutte le voci del menu.
+* **Ritorno a capo delle voci del menu su smartphone (375 px):** Aumentata la larghezza massima adattiva del pannello laterale (`width: min(94vw, 410px)`) con `white-space: nowrap` per mantenere ogni voce su una singola linea senza scorrimento orizzontale[cite: 1].
+* **Leggibilità del titolo `<h1>` in *Nighty Font*:** A dimensioni medie e con il grassetto predefinito del browser, le lettere risultavano troppo vicine e impastate; risolto impostando `font-weight: normal`, aumentando il corpo del carattere e bilanciando `letter-spacing` (`0.025em`) e `line-height` (`0.8`).
+
+Che cosa è stato usato, modificato o scartato:
+* **Scartato:**
+   * Le prime versioni dell'header a barra piena e del pulsante hamburger senza riquadro, sostituite da un layout flottante più pulito.
+  * Gli script inline in fondo a `index.html`, estratti in un file esterno dedicato (`script.js`) per poterli riutilizzare nelle altre pagine del sito.
+* **Usato e modificato:**
+  * **Navigazione responsive:** Su 375 e 768 px, pulsante hamburger sticky in colore primario (`#d92200`, hover `#5a0006`) con linee color sfondo (`#f2f2ed`) che apre il drawer destro in rosso secondario (`#920004`) con voci in *Nighty Font* e sottomenu *Catalogo* espandibile; su 1280 px, navbar a pillola sticky in colore primario con dropdown per *Generi* e *Durata* nello stesso colore e hover terziario.
+  * **Animazioni e accessibilità (`script.js`):** Implementata la funzione `animateLetters` (con `IntersectionObserver` per attivarsi allo scroll nella sezione introduttiva, `requestAnimationFrame` per fluidità su desktop e controllo `prefers-reduced-motion`).
+  * **Tipografia della sezione introduttiva:** Centrato il blocco su tutte le viewport e regolati dimensione (`clamp(2.4rem, 5.5vw, 4.4rem)`), peso (`normal`), spaziatura (`0.025em`) e interlinea (`0.8`) dell'`<h1>` per garantire piena leggibilità con *Nighty Font*.
+
+  # Sessione 2
+Ho creato un database con collegamento dinamico con Google Fogli (CSV).
+Successivamente ho ultimato le due pagine Generi e Durata:
+* **Layout e breakpoint (`375px`, `768px`, `1280px`):** Titolo **Generi** (*Nighty Font*) e `<h1>` allineati a sinistra (spostati al margine sinistro su `1280px`), seguiti dalla lista a tutta larghezza separata da linee spesse (`3px`).
+* **Colori e fisarmonica:** Stati normali con box color sfondo (`--color-bg`) e testo scuro (`--color-text`), hover in rosso primario (`--color-primary`) con testo chiaro, e ritorno ai colori iniziali quando il box del genere si espande verso il basso.
+* **Card delle locandine:**
+  * Rettangolari con angoli arrotondati, `alt` letto dal CSV e **caricamento progressivo allo scorrimento** (`IntersectionObserver` + `loading="lazy"`).
+  * Badge **SAGA** rosso primario in alto a destra per i film appartenenti a una saga.
+  * Scheda informativa (sfondo rosso terziario `--color-tertiary` con **Titolo**, **Anno**, **Regista:** su riga dedicata e **Descrizione** in *Open Sans*) attivabile tramite **click** su mobile/tablet (`375px` e `768px`) e tramite **hover** su desktop (`1280px+`).
+* **Struttura e filtri:** Replicata l'architettura della pagina Generi con le tre fasce del catalogo (**LUNGO (> 135 MIN)**, **STANDARD (100 - 135 MIN)**, **BREVE (< 100 MIN)**) alimentate dallo stesso CSV.
+* **Badge minutaggio:** Al posto del badge *Saga*, tutte le locandine mostrano in alto a destra il box rosso primario con i minuti esatti del film (es. `148`).
+
+Problemi risolti:
+* **Immagini locandine non visibili**: Risolto sostituendo i percorsi locali mancanti (posters/...webp) con gli URL diretti delle locandine presi dal web (TMDB https://www.themoviedb.org/) e inseriti nel Foglio Google.
+
+Che cosa è stato usato, modificato o scartato:
+* **Scartato:**
+   *Parola MIN nel badge della durata: Scartata per lasciare solo il valore numerico pulito.
+* **Usato e modificato:**
+  * Fonte dati unica live: Google Sheets pubblicato come CSV letto tramite fetch() dall'attributo data-csv del tag <main>.
+  * Caricamento progressivo: IntersectionObserver + loading="lazy" per caricare le locandine solo quando entrano nello schermo.
+  * Card informativa (retro): L'informazione sulla regia è stata spostata su una riga separata sotto l'anno (non più affiancata con il pallino •) con l'etichetta esplicita Regista: .... 
+  Su desktop (1280px e superiori) l'apertura della scheda informativa è stata passata da click a hover (mantenendo il click su 375px e 768px).
+  * Badge in alto a destra sulle locandine:In generi.html: il badge SAGA è stato spostato temporaneamente in basso a destra e poi riportato nella posizione definitiva in alto a destra.
+  In durata.html: il badge mostra solo il numero dei minuti (es. 148) senza la scritta MIN.
