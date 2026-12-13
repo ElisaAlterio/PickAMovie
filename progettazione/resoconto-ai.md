@@ -43,3 +43,11 @@ Che cosa è stato usato, modificato o scartato:
   Su desktop (1280px e superiori) l'apertura della scheda informativa è stata passata da click a hover (mantenendo il click su 375px e 768px).
   * Badge in alto a destra sulle locandine:In generi.html: il badge SAGA è stato spostato temporaneamente in basso a destra e poi riportato nella posizione definitiva in alto a destra.
   In durata.html: il badge mostra solo il numero dei minuti (es. 148) senza la scritta MIN.
+
+  # Sessione 3
+  Inizio impostazione della pagina Consigliati per te.
+  Aggiunta dei quattro stati.
+  Sistemazione titoli e gerarchie dei paragrafi.
+
+  Che cosa è stato modificato:
+  * **Stile della barra di ricerca:** quando si scrive il titolo del film il box diventa rosso.

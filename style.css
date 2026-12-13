@@ -934,3 +934,201 @@ body {
   color: var(--color-bg);
   margin: 0;
 }
+
+/* =========================================================
+   PAGINA CONSIGLIATI PER TE (375px, 768px, 1280px)
+   ========================================================= */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.consigliati-picker {
+  border-top: 3px solid var(--color-text);
+  padding-top: 1.75rem;
+}
+
+.consigliati-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.consigliati-search {
+  width: 100%;
+  padding: 0.9rem 1.15rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 3px solid var(--color-text);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.consigliati-search:focus {
+  background-color: var(--color-primary);
+  border: 3px solid var(--color-primary);
+  color: var(--color-bg);
+}
+
+.consigliati-count,
+.consigliati-empty {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.consigliati-empty {
+  padding: 2rem 0;
+}
+
+/* Stato card selezionata nella griglia di scelta */
+.picker-card {
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.picker-card:hover,
+.picker-card:focus-visible {
+  border-color: var(--color-primary);
+  transform: translateY(-3px);
+}
+
+.picker-card.is-selected {
+  border-color: var(--color-primary);
+}
+
+/* Fascia dei 5 film consigliati */
+.consigliati-results {
+  border-top: 3px solid var(--color-text);
+  padding: 1.75rem 0 2.25rem;
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+.consigliati-results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.consigliati-kicker {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+  margin: 0 0 0.25rem;
+}
+
+.consigliati-results-title {
+  font-family: var(--font-body);
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.consigliati-results-title span {
+  color: var(--color-primary);
+}
+
+.consigliati-reset-btn {
+  padding: 0.6rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-bg);
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.consigliati-reset-btn:hover,
+.consigliati-reset-btn:focus-visible {
+  background-color: var(--color-tertiary);
+}
+
+/* Badge motivo leggermente compatto per testi come "STESSO REGISTA" o "AZIONE • THRILLER" */
+.film-reason-badge {
+  max-width: calc(100% - 1.3rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 767px) {
+  .picker-swiper {
+    padding: 1.5rem 2.75rem 3rem;
+    --swiper-navigation-size: 26px;
+  }
+
+  .picker-swiper .swiper-button-prev {
+    left: 0.35rem;
+  }
+
+  .picker-swiper .swiper-button-next {
+    right: 0.35rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .consigliati-toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .consigliati-search {
+    max-width: 460px;
+  }
+}
+
+@media (min-width: 1280px) {
+  /* Su desktop nella griglia di scelta le card restano cliccabili per selezionare il film */
+  .picker-card {
+    cursor: pointer;
+  }
+
+  .picker-card:hover .film-poster {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* =========================================================
+   STATI DEI DATI (Caricamento, Nessun dato, Errore)
+   ========================================================= */
+.data-status {
+  margin: 0.75rem 0 1.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.data-status--error {
+  color: var(--color-primary);
+}
+
+.data-status--empty {
+  opacity: 0.85;
+}

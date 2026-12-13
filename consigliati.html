@@ -4,14 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Consigliati per te — Pick A Movie</title>
-  <meta name="description" content="Ricevi consigli personalizzati partendo da un film che hai già amato.">
+  <meta name="description" content="Scegli un film che ti è piaciuto e scopri 5 titoli simili su Netflix Italia.">
 
   <!-- Font Open Sans da Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
-  <!-- Foglio di stile condiviso -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +19,6 @@
 
   <!-- STICKY HEADER FLOTTANTE -->
   <header class="site-header">
-    <!-- Pulsante Hamburger sticky (375px e 768px) -->
     <button 
       type="button" 
       class="menu-toggle" 
@@ -32,7 +30,6 @@
       <span class="hamburger-line" aria-hidden="true"></span>
     </button>
 
-    <!-- Floating Pill Navbar sticky (da 1280px) -->
     <nav class="desktop-nav" aria-label="Navigazione principale desktop">
       <a href="index.html" class="desktop-brand">Pick A Movie</a>
 
@@ -61,14 +58,13 @@
     </nav>
   </header>
 
-  <!-- Sfondo oscurato cliccabile dietro al menu mobile -->
   <div id="nav-backdrop" class="nav-backdrop" hidden></div>
 
-  <!-- MENU LATERALE A DESTRA (375px e 768px) -->
+  <!-- MENU LATERALE MOBILE/TABLET -->
   <nav id="mobile-nav" class="mobile-nav" aria-label="Navigazione principale mobile" hidden>
     <div class="nav-top">
       <button type="button" class="menu-close" aria-label="Chiudi menu di navigazione">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -99,10 +95,47 @@
     </ul>
   </nav>
 
-  <main id="contenuto-principale">
+  <main id="contenuto-principale" data-csv="https://docs.google.com/spreadsheets/d/e/2PACX-1vTK1Xe-emIYVqYfUfsYLvL-jIezsBOpfLXChoqzJY6rf9mYNQ_5iouNtxZAygBEmeaXVHHzSdpsZnL8/pub?gid=1687286225&single=true&output=csv">
     <section class="page-section">
       <div class="container">
-        <h1 class="page-title">Consigliati per te</h1>
+        <div class="generi-header">
+          <h1 class="page-title">Consigliati per te</h1>
+          <p class="generi-subtitle">Seleziona un film che hai amato dalla lista o cercalo per titolo: analizzeremo generi, regia, durata e trama per consigliarti 5 titoli affini.</p>
+        </div>
+      </div>
+
+      <!-- SEZIONE RISULTATI CONSIGLIATI (appare subito appena si seleziona un film) -->
+      <div id="risultati-consigliati" class="consigliati-results" aria-live="polite" hidden>
+        <div class="generi-panel-inner">
+          <div class="consigliati-results-header">
+            <div>
+              <p class="consigliati-kicker">Selezione basata sui contenuti</p>
+              <h2 class="consigliati-results-title">Perché hai scelto <span id="film-scelto-nome"></span></h2>
+            </div>
+            <button type="button" id="reset-selezione" class="consigliati-reset-btn">Cambia film</button>
+          </div>
+
+          <div id="consigliati-grid" class="film-grid"></div>
+        </div>
+      </div>
+
+      <!-- BARRA DI RICERCA E GRIGLIA LOCANDINE DI PARTENZA -->
+      <div class="consigliati-picker">
+        <div class="generi-panel-inner">
+          <div class="consigliati-toolbar">
+            <label for="cerca-film" class="visually-hidden">Cerca un film per titolo o regista</label>
+            <input 
+              type="search" 
+              id="cerca-film" 
+              class="consigliati-search" 
+              placeholder="Cerca un film per titolo o regista..." 
+              autocomplete="off">
+            <p id="conteggio-catalogo" class="consigliati-count">100 film disponibili</p>
+          </div>
+
+          <div id="catalogo-picker-grid" class="film-grid picker-grid" aria-label="Scegli un film di partenza"></div>
+          <p id="nessun-risultato" class="consigliati-empty" hidden>Nessun film trovato con questo nome. Prova con un altro titolo.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -114,6 +147,8 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="script.js"></script>
+  <script src="consigliati.js"></script>
 </body>
 </html>
