@@ -44,10 +44,18 @@ Che cosa è stato usato, modificato o scartato:
   * Badge in alto a destra sulle locandine:In generi.html: il badge SAGA è stato spostato temporaneamente in basso a destra e poi riportato nella posizione definitiva in alto a destra.
   In durata.html: il badge mostra solo il numero dei minuti (es. 148) senza la scritta MIN.
 
-  # Sessione 3
-  Inizio impostazione della pagina Consigliati per te.
-  Aggiunta dei quattro stati.
-  Sistemazione titoli e gerarchie dei paragrafi.
+## Sessione 3
+Inizio impostazione della pagina Consigliati per te.
+Aggiunta dei quattro stati.
+Sistemazione titoli e gerarchie dei paragrafi.
 
-  Che cosa è stato modificato:
+Che cosa è stato modificato:
   * **Stile della barra di ricerca:** quando si scrive il titolo del film il box diventa rosso.
+
+## Sessione 4
+Cambio disposizione locandine nella pagina Consigliati per te.
+Cambio font per i titoli.
+
+Che cosa è stato modificato:
+  * **Carosello:** le card nella pagina dei Consigliati sono state diposte in un carosello.
+  * **Font:** cambiamento del font dei titoli da Nightydemo a Unbounded, font di Google Fonts.

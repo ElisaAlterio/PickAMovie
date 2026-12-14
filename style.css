@@ -1,14 +1,6 @@
 /* =========================================================
-   1. FONT LOCALE (Nighty Font) E VARIABILI GLOBALI
+   1. FONT  E VARIABILI GLOBALI
    ========================================================= */
-@font-face {
-  font-family: 'Nighty Font';
-  src: url('fonts/Nightydemo.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   /* Palette colori */
   --color-bg: #f2f2ed;
@@ -18,7 +10,7 @@
   --color-tertiary: #5a0006;
 
   /* Font */
-  --font-display: 'Nighty Font', Georgia, serif;
+  --font-display: 'Unbounded', sans-serif;
   --font-body: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Misure layout */
@@ -211,9 +203,9 @@ body {
   justify-content: space-between;
   padding: 0.75rem 1.75rem;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 4.5vw, 1.8rem);
-  font-weight: normal;
-  line-height: 1.2;
+  font-size: clamp(1.2rem, 3.8vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--color-bg);
   text-decoration: none;
   white-space: nowrap;
@@ -298,7 +290,7 @@ body {
   position: relative;
   z-index: 2;
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 13vw, 10rem);
+  font-size: clamp(2.4rem, 9vw, 6.5rem);
   line-height: 0.95;
   color: var(--color-bg);
   text-align: center;
@@ -364,8 +356,8 @@ body {
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 5.5vw, 4.4rem);
   font-weight: normal;
-  letter-spacing: 0.025em;
-  line-height: 0.8;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--color-text);
   margin: 0 auto 1.75rem;
   max-width: 24ch;
@@ -423,13 +415,12 @@ body {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 6vw, 4.5rem);
-  font-weight: normal;
-  letter-spacing: 0.025em;
-  line-height: 1.05;
-  color: var(--color-text);
-  margin: 0;
-  text-align: center;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-align: left;
+  margin: 0 0 1rem 0;
 }
 
 /* =========================================================
@@ -497,7 +488,8 @@ body {
     background-color: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 1.05rem;
+    font-weight: 700;
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
@@ -628,8 +620,10 @@ body {
 
 .generi-header .page-title {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
-  line-height: 1;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   text-align: left;
   margin: 0 0 1rem 0;
 }
@@ -978,6 +972,16 @@ body {
   color: var(--color-bg);
 }
 
+.consigliati-search::placeholder {
+  color: var(--color-text);
+  opacity: 0.65;
+}
+
+.consigliati-search:focus::placeholder {
+  color: var(--color-bg);
+  opacity: 0.85;
+}
+
 .consigliati-count,
 .consigliati-empty {
   font-family: var(--font-body);
@@ -1131,4 +1135,76 @@ body {
 
 .data-status--empty {
   opacity: 0.85;
+}
+
+/* =========================================================
+   CAROSELLO FILM DI PARTENZA (pagina Consigliati)
+   ========================================================= */
+.picker-carousel {
+  position: relative;
+}
+
+.film-grid.picker-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 0.5rem;
+  padding: 0.75rem 0.5rem 1rem;
+  scrollbar-width: thin;
+}
+
+.film-grid.picker-grid .film-card {
+  flex: 0 0 auto;
+  width: clamp(8.5rem, 22vw, 13rem);
+  scroll-snap-align: start;
+}
+
+/* Frecce: visibili da 768px, su smartphone si scorre col dito */
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(28, 29, 33, 0.25);
+  transform: translateY(-50%);
+  transition: background-color 0.25s ease, opacity 0.25s ease;
+}
+
+.carousel-btn--prev {
+  left: -0.75rem;
+}
+
+.carousel-btn--next {
+  right: -0.75rem;
+}
+
+.carousel-btn:hover {
+  background-color: var(--color-tertiary);
+}
+
+.carousel-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carousel-btn:disabled:hover {
+  background-color: var(--color-primary);
+}
+
+@media (min-width: 768px) {
+  .carousel-btn {
+    display: inline-flex;
+  }
 }

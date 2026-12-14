@@ -13,12 +13,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!mainEl || !pickerGrid) return;
 
   // Riquadro testo pulito per i 4 stati del catalogo CSV
-  const pickerContainer = pickerGrid.parentNode;
+  const carouselEl = pickerGrid.closest(".picker-carousel") || pickerGrid;
   const statusEl = document.createElement("p");
   statusEl.className = "data-status";
   statusEl.setAttribute("role", "status");
   statusEl.setAttribute("aria-live", "polite");
-  pickerContainer.insertBefore(statusEl, pickerGrid);
+  carouselEl.parentNode.insertBefore(statusEl, carouselEl);
 
   function setPickerStatus(state, message = "") {
     statusEl.className = "data-status";
@@ -93,10 +93,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       obs.unobserve(img);
     });
-  }, { rootMargin: "150px 0px" });
+  }, { root: pickerGrid, rootMargin: "0px 300px" });
 
   // Renderizza la griglia dei film di partenza
-  function renderPicker(list) {
+  function renderPicker(list, keepScroll = false) {
+    const savedScroll = pickerGrid.scrollLeft;
     pickerGrid.innerHTML = "";
     countEl.textContent = `${list.length} ${list.length === 1 ? "film disponibile" : "film disponibili"}`;
     emptyEl.hidden = list.length > 0;
@@ -127,6 +128,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       card.addEventListener("click", () => {
         selectedId = filmKey;
+        renderPicker(getFilteredMovies(), true);
         renderPicker(getFilteredMovies());
         showRecommendations(film);
       });
@@ -134,6 +136,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       pickerGrid.appendChild(card);
       observer.observe(img);
     });
+
+    pickerGrid.scrollLeft = keepScroll ? savedScroll : 0;   // <- NUOVA
+    updateArrows();
   }
 
   // Calcola e mostra i 5 film più simili
@@ -280,6 +285,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderPicker(getFilteredMovies());
     searchInput.focus();
   });
+
+    // Frecce del carosello
+  const prevBtn = document.getElementById("picker-prev");
+  const nextBtn = document.getElementById("picker-next");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function updateArrows() {
+    prevBtn.disabled = pickerGrid.scrollLeft <= 4;
+    nextBtn.disabled = pickerGrid.scrollLeft + pickerGrid.clientWidth >= pickerGrid.scrollWidth - 4;
+  }
+
+  function scrollPicker(direction) {
+    pickerGrid.scrollBy({
+      left: direction * pickerGrid.clientWidth * 0.85,
+      behavior: reduceMotion ? "auto" : "smooth"
+    });
+  }
+
+  prevBtn.addEventListener("click", () => scrollPicker(-1));
+  nextBtn.addEventListener("click", () => scrollPicker(1));
+  pickerGrid.addEventListener("scroll", updateArrows, { passive: true });
+  window.addEventListener("resize", updateArrows);
 
   renderPicker(movies);
 });

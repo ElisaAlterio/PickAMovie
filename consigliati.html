@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Consigliati per te — Pick A Movie</title>
-  <meta name="description" content="Scegli un film che ti è piaciuto e scopri 5 titoli simili su Netflix Italia.">
+  <meta name="description" content="Scegli un film che ti è piaciuto e scopri 5 titoli simili.">
 
-  <!-- Font Open Sans da Google Fonts -->
+  <!-- Font Unbounded e Open Sans da Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -133,7 +133,21 @@
             <p id="conteggio-catalogo" class="consigliati-count">100 film disponibili</p>
           </div>
 
-          <div id="catalogo-picker-grid" class="film-grid picker-grid" aria-label="Scegli un film di partenza"></div>
+          <div class="picker-carousel">
+ <button type="button" id="picker-prev" class="carousel-btn carousel-btn--prev" aria-label="Mostra i film precedenti">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+
+  <div id="catalogo-picker-grid" class="film-grid picker-grid" role="group" aria-label="Scegli un film di partenza"></div>
+
+  <button type="button" id="picker-next" class="carousel-btn carousel-btn--next" aria-label="Mostra i film successivi">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+</div>
           <p id="nessun-risultato" class="consigliati-empty" hidden>Nessun film trovato con questo nome. Prova con un altro titolo.</p>
         </div>
       </div>
@@ -143,7 +157,7 @@
   <footer class="site-footer">
     <div class="container">
       <p><strong>Pick A Movie</strong> — Guida alla scelta dei film su Netflix Italia. Progetto d'esame Ipermedia e AI.</p>
-      <p class="footer-credits">Font titoli: Nighty Font. Font testi: Open Sans (Google Fonts, licenza OFL).</p>
+      <p class="footer-credits">Font titoli: Unbounded. Font testi: Open Sans (Google Fonts, licenza OFL).</p>
     </div>
   </footer>
 
