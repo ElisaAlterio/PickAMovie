@@ -59,3 +59,6 @@ Cambio font per i titoli.
 Che cosa è stato modificato:
   * **Carosello:** le card nella pagina dei Consigliati sono state diposte in un carosello.
   * **Font:** cambiamento del font dei titoli da Nightydemo a Unbounded, font di Google Fonts.
+
+## Sessione 5
+Test per verificare se l'API Wikidata funziona, con codice html generato da Claude.

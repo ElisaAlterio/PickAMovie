@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prova API Wikidata — Pick A Movie</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --bg:#f2f2ed; --text:#1c1d21; --primary:#cc2000; --ok:#1d6b2f; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.55; }
+    main { max-width:760px; margin:0 auto; padding:1.5rem 1.25rem 3rem; }
+    h1 { margin:0 0 .5rem; font-size:1.8rem; }
+    h2 { margin:2rem 0 .5rem; font-size:1.25rem; border-top:3px solid var(--text); padding-top:1rem; }
+    h3 { margin:1rem 0 .25rem; font-size:1rem; }
+    label { display:block; font-weight:600; margin-bottom:.25rem; }
+    input[type="text"] { width:100%; padding:.6rem .8rem; font:inherit; border:2px solid var(--text); border-radius:8px; background:#fff; }
+    button { padding:.55rem 1rem; font:inherit; font-weight:700; color:#fff; background:var(--primary); border:none; border-radius:999px; cursor:pointer; margin-top:.6rem; }
+    button.secondary { background:var(--text); }
+    button.small { margin:0 0 0 .5rem; padding:.2rem .7rem; font-size:.85rem; }
+    :focus-visible { outline:3px solid var(--text); outline-offset:3px; }
+    .box { margin-top:.75rem; padding:.7rem .9rem; border-left:6px solid var(--text); background:#fff; }
+    .box[data-state="loading"] { border-color:#888; }
+    .box[data-state="data"] { border-color:var(--ok); }
+    .box[data-state="empty"] { border-color:#b58900; }
+    .box[data-state="error"] { border-color:var(--primary); }
+    ul { padding-left:1.2rem; }
+    li { margin:.35rem 0; }
+    .muted { color:#555; font-size:.9rem; }
+    code { background:#e4e4de; padding:.05rem .3rem; border-radius:4px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Prova API Wikidata</h1>
+  <p>Pagina di test, non collegata al menu del sito. Serve a verificare che Wikidata risponda dal sito pubblicato. Quando hai finito, cancellala dalla repository.</p>
+
+  <p id="ambiente" class="box" role="status"></p>
+
+  <h2>1. Trova l'ID di un film</h2>
+  <p class="muted">Cerca un titolo e usa "Aggiungi alla prova" sul risultato giusto (controlla la descrizione: anno e regista).</p>
+  <label for="titolo">Titolo del film</label>
+  <input type="text" id="titolo" placeholder="Es. The Green Mile" autocomplete="off">
+  <button type="button" id="btn-cerca">Cerca</button>
+  <div id="esito-ricerca" class="box" role="status" aria-live="polite" hidden></div>
+
+  <h2>2. Cast e attori in comune</h2>
+  <p class="muted">Per vedere gli attori in comune servono almeno due ID. Il primo è già inserito (<code>Q172241</code>, The Shawshank Redemption).</p>
+  <label for="ids">ID dei film (separati da virgola)</label>
+  <input type="text" id="ids" value="Q172241" autocomplete="off">
+  <button type="button" id="btn-cast">Esegui la prova</button>
+  <div id="esito-cast" class="box" role="status" aria-live="polite" hidden></div>
+
+  <h2>3. Prova dello stato d'errore</h2>
+  <p class="muted">Chiama di proposito un indirizzo sbagliato: deve comparire un messaggio d'errore solo qui sotto, mentre il resto della pagina continua a funzionare.</p>
+  <button type="button" id="btn-errore" class="secondary">Simula errore</button>
+  <div id="esito-errore" class="box" role="status" aria-live="polite" hidden></div>
+
+  <p class="muted" style="margin-top:2rem">Dati: Wikidata, licenza CC0 (pubblico dominio).</p>
+</main>
+
+<script>
+  const SPARQL_URL = "https://query.wikidata.org/sparql";
+  const API_URL = "https://www.wikidata.org/w/api.php";
+  const $ = (id) => document.getElementById(id);
+
+  function mostra(el, stato, testo) {
+    el.hidden = false;
+    el.dataset.state = stato;
+    el.textContent = testo;
+  }
+
+  /* --- Controllo dell'ambiente --- */
+  (function controllaAmbiente() {
+    const el = $("ambiente");
+    const host = location.hostname;
+    if (location.protocol === "file:") {
+      mostra(el, "empty", "Stai aprendo il file dal computer (file://). Per la prova che conta, pubblicalo su GitHub Pages e aprilo da lì.");
+    } else if (host === "localhost" || host === "127.0.0.1") {
+      mostra(el, "empty", "Stai provando in locale (" + location.origin + "). Il test valido per l'esame è quello fatto dal sito pubblicato su GitHub Pages.");
+    } else if (host.endsWith("github.io")) {
+      mostra(el, "data", "Ottimo: stai provando da GitHub Pages (" + location.origin + ").");
+    } else {
+      mostra(el, "empty", "Dominio: " + location.origin + ". Controlla che sia l'indirizzo pubblico del tuo sito.");
+    }
+  })();
+
+  /* --- 1. Ricerca dell'ID --- */
+  async function cercaFilm(testo) {
+    const params = new URLSearchParams({
+      action: "wbsearchentities", search: testo, language: "it", uselang: "it",
+      type: "item", limit: "7", format: "json", origin: "*"
+    });
+    const r = await fetch(API_URL + "?" + params);
+    if (!r.ok) throw new Error("risposta HTTP " + r.status);
+    const data = await r.json();
+    return data.search || [];
+  }
+
+  $("btn-cerca").addEventListener("click", async () => {
+    const box = $("esito-ricerca");
+    const testo = $("titolo").value.trim();
+    if (!testo) { mostra(box, "empty", "Scrivi un titolo da cercare."); return; }
+
+    mostra(box, "loading", "Ricerca in corso...");
+    try {
+      const risultati = await cercaFilm(testo);
+      if (risultati.length === 0) {
+        mostra(box, "empty", "Nessun risultato per questo titolo. Prova con il titolo originale.");
+        return;
+      }
+      box.dataset.state = "data";
+      box.textContent = "";
+      const ul = document.createElement("ul");
+      risultati.forEach((item) => {
+        const li = document.createElement("li");
+        li.append((item.label || "(senza nome)") + " — " + item.id + " — " + (item.description || "nessuna descrizione"));
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "small";
+        b.textContent = "Aggiungi alla prova";
+        b.addEventListener("click", () => {
+          const campo = $("ids");
+          const attuali = campo.value.split(/[\s,;]+/).filter(Boolean);
+          if (!attuali.includes(item.id)) attuali.push(item.id);
+          campo.value = attuali.join(", ");
+        });
+        li.append(b);
+        ul.append(li);
+      });
+      box.append(ul);
+    } catch (err) {
+      console.error(err);
+      mostra(box, "error", "Errore nella ricerca: " + err.message + ". Wikidata non è raggiungibile da questa pagina.");
+    }
+  });
+
+  /* --- 2. Cast e attori in comune --- */
+  function costruisciQuery(ids) {
+    return "SELECT ?film ?attore ?attoreLabel WHERE {\n" +
+      "  VALUES ?film { " + ids.map((i) => "wd:" + i).join(" ") + " }\n" +
+      "  ?film wdt:P161 ?attore .\n" +
+      "  SERVICE wikibase:label { bd:serviceParam wikibase:language \"it,en\". }\n" +
+      "}";
+  }
+
+  async function caricaCast(ids, url) {
+    const params = new URLSearchParams({ query: costruisciQuery(ids), format: "json" });
+    const r = await fetch((url || SPARQL_URL) + "?" + params);
+    if (!r.ok) throw new Error("risposta HTTP " + r.status);
+    const data = await r.json();
+    return data.results.bindings;
+  }
+
+  $("btn-cast").addEventListener("click", async () => {
+    const box = $("esito-cast");
+    const ids = $("ids").value.split(/[\s,;]+/).filter(Boolean).map((s) => s.toUpperCase());
+
+    if (ids.length === 0 || ids.some((i) => !/^Q\d+$/.test(i))) {
+      mostra(box, "error", "Gli ID devono avere la forma Q seguita da numeri (es. Q172241).");
+      return;
+    }
+    if (ids.length > 10) {
+      mostra(box, "error", "Per questa prova usa al massimo 10 film.");
+      return;
+    }
+
+    mostra(box, "loading", "Interrogo Wikidata...");
+    const inizio = performance.now();
+    try {
+      const righe = await caricaCast(ids);
+      const ms = Math.round(performance.now() - inizio);
+
+      if (righe.length === 0) {
+        mostra(box, "empty", "Nessun dato: per questi film Wikidata non elenca nessun attore. (Risposta ricevuta in " + ms + " ms)");
+        return;
+      }
+
+      const perFilm = new Map(ids.map((i) => [i, new Map()]));
+      const perAttore = new Map();
+      righe.forEach((b) => {
+        const filmId = b.film.value.split("/").pop();
+        const attId = b.attore.value.split("/").pop();
+        const nome = b.attoreLabel ? b.attoreLabel.value : attId;
+        if (perFilm.has(filmId)) perFilm.get(filmId).set(attId, nome);
+        if (!perAttore.has(attId)) perAttore.set(attId, { nome, film: new Set() });
+        perAttore.get(attId).film.add(filmId);
+      });
+
+      box.dataset.state = "data";
+      box.textContent = "";
+      const riepilogo = document.createElement("p");
+      riepilogo.textContent = "Funziona. " + righe.length + " righe ricevute in " + ms + " ms.";
+      box.append(riepilogo);
+
+      perFilm.forEach((attori, filmId) => {
+        const h = document.createElement("h3");
+        h.textContent = filmId + ": " + attori.size + " attori elencati";
+        const p = document.createElement("p");
+        const nomi = Array.from(attori.values());
+        p.textContent = nomi.length ? nomi.slice(0, 8).join(", ") + (nomi.length > 8 ? "..." : "") : "Nessun attore in Wikidata per questo film.";
+        box.append(h, p);
+      });
+
+      const h = document.createElement("h3");
+      h.textContent = "Attori in comune";
+      box.append(h);
+      const comuni = Array.from(perAttore.values()).filter((a) => a.film.size >= 2);
+      const p = document.createElement("p");
+      if (ids.length < 2) {
+        p.textContent = "Aggiungi almeno un secondo film per cercare gli attori in comune.";
+      } else if (comuni.length === 0) {
+        p.textContent = "Nessun attore in comune tra questi film (è un risultato normale, non un errore).";
+      } else {
+        p.textContent = comuni.map((a) => a.nome + " (" + Array.from(a.film).join(", ") + ")").join("; ");
+      }
+      box.append(p);
+    } catch (err) {
+      console.error(err);
+      mostra(box, "error", "Errore nel contattare Wikidata: " + err.message + ". Questo messaggio compare solo in questa sezione.");
+    }
+  });
+
+  /* --- 3. Prova dell'errore --- */
+  $("btn-errore").addEventListener("click", async () => {
+    const box = $("esito-errore");
+    mostra(box, "loading", "Chiamo un indirizzo sbagliato...");
+    try {
+      await caricaCast(["Q172241"], "https://query.wikidata.org/sparql-sbagliato");
+      mostra(box, "empty", "Strano: la chiamata sbagliata ha risposto senza errori. Controlla l'indirizzo nel codice.");
+    } catch (err) {
+      console.error(err);
+      mostra(box, "error", "Prova riuscita: il servizio non risponde (" + err.message + ") e il messaggio compare solo in questa sezione.");
+    }
+  });
+</script>
+</body>
+</html>
