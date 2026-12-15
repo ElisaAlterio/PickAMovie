@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pick A Movie — Scegli il tuo prossimo film su Netflix Italia</title>
-  <meta name="description" content="Esplora i film disponibili su Netflix Italia per genere, durata o affinità con i titoli che hai già amato.">
+  <title>Pick A Movie — Scegli il tuo prossimo film</title>
+  <meta name="description" content="Esplora i film per genere, durata o affinità con i titoli che hai già amato.">
 
  <!-- Font Unbounded e Open Sans da Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,25 +115,53 @@
       </a>
     </section>
 
-    <!-- SEZIONE INTRODUTTIVA ALLO SCROLL -->
-    <section id="intro" class="intro-section">
-      <div class="container">
-        <h2 class="intro-heading">
-          Anche stasera vorresti guardare un film, ma non sai quale scegliere?
-        </h2>
-        <p class="intro-text">
-          Esplora il catalogo organizzato per genere, filtra i film in base a quanto tempo hai a disposizione oppure lasciati guidare dai consigli personalizzati partendo da un titolo che hai già amato.
-        </p>
+    <!-- SEZIONE INTRODUTTIVA CON PILLOLE LINK -->
+    <section id="intro" class="intro-section" aria-labelledby="intro-title">
+      <div class="container intro-stage">
+        <h2 id="intro-title" class="intro-heading">Anche stasera vorresti guardare un film, ma non sai quale scegliere?</h2>
+
+        <div class="intro-pills" aria-label="Esplora le sezioni del catalogo">
+          <a href="consigliati.html" class="intro-pill pill-regista">Regista</a>
+          <a href="generi.html" class="intro-pill pill-generi">Generi</a>
+          <a href="consigliati.html" class="intro-pill pill-simili">Simili</a>
+          <a href="consigliati.html" class="intro-pill pill-attori">Attori</a>
+          <a href="durata.html" class="intro-pill pill-durata">Durata</a>
+        </div>
       </div>
     </section>
-  </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p><strong>Pick A Movie</strong> — Guida alla scelta dei film su Netflix Italia. Progetto d'esame Ipermedia e AI.</p>
-      <p class="footer-credits">Font titoli: Unbounded. Font testi: Open Sans (Google Fonts, licenza OFL).</p>
+  <div class="container">
+    <div class="footer-main">
+      <a href="index.html" class="footer-logo">Pick A<br>Movie</a>
+
+      <nav class="footer-nav" aria-label="Navigazione del footer">
+        <ul class="footer-nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li>
+            <span class="footer-nav-title">Catalogo</span>
+            <ul class="footer-sublist">
+              <li><a href="generi.html">Generi</a></li>
+              <li><a href="durata.html">Durata</a></li>
+            </ul>
+          </li>
+          <li><a href="consigliati.html">Consigliati per te</a></li>
+        </ul>
+      </nav>
     </div>
-  </footer>
+
+        <div class="footer-credits-block">
+      <p class="footer-credits">
+        Dati su film e attori: <a href="https://www.wikidata.org/">Wikidata</a> (CC0).<br>
+        Font: Unbounded e Open Sans (Google Fonts, licenza OFL).<br>
+        Locandine: <a href="https://www.themoviedb.org/">TMDB</a>.
+        <img src="dati/tmdb-logo.svg" alt="TMDB" height="12">
+        <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      </p>
+      <p class="footer-credits"><strong>Progetto d’esame di Ipermedia e sviluppo web</strong></p>
+    </div>
+  </div>
+</footer>
 
   <script src="script.js"></script>
 </body>

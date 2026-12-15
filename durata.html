@@ -145,11 +145,37 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p><strong>Pick A Movie</strong> — Guida alla scelta dei film su Netflix Italia. Progetto d'esame Ipermedia e AI.</p>
-      <p class="footer-credits">Font titoli: Unbounded. Font testi: Open Sans (Google Fonts, licenza OFL).</p>
+  <div class="container">
+    <div class="footer-main">
+      <a href="index.html" class="footer-logo">Pick A<br>Movie</a>
+
+      <nav class="footer-nav" aria-label="Navigazione del footer">
+        <ul class="footer-nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li>
+            <span class="footer-nav-title">Catalogo</span>
+            <ul class="footer-sublist">
+              <li><a href="generi.html">Generi</a></li>
+              <li><a href="durata.html">Durata</a></li>
+            </ul>
+          </li>
+          <li><a href="consigliati.html">Consigliati per te</a></li>
+        </ul>
+      </nav>
     </div>
-  </footer>
+
+        <div class="footer-credits-block">
+      <p class="footer-credits">
+        Dati su film e attori: <a href="https://www.wikidata.org/">Wikidata</a> (CC0).<br>
+        Font: Unbounded e Open Sans (Google Fonts, licenza OFL).<br>
+        Locandine: <a href="https://www.themoviedb.org/">TMDB</a>.
+        <img src="dati/tmdb-logo.svg" alt="TMDB" height="12">
+        <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      </p>
+      <p class="footer-credits"><strong>Progetto d’esame di Ipermedia e sviluppo web</strong></p>
+    </div>
+  </div>
+</footer>
   
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="script.js"></script>

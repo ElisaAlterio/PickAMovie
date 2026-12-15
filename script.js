@@ -134,32 +134,37 @@ if (heroTitle) {
   animateLetters(heroTitle, 200, 55);
 }
 
-/* --- Avvio animazione Sezione Introduttiva allo scroll --- */
+/* --- Avvio comparsa pillole Sezione Introduttiva allo scroll --- */
 const introSection = document.querySelector('#intro');
-const introHeading = document.querySelector('.intro-heading');
-const introText = document.querySelector('.intro-text');
 
-if (introSection && introHeading && introText) {
+if (introSection) {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (prefersReducedMotion) {
-    introText.classList.add('is-visible');
+    introSection.classList.add('is-visible');
   } else {
     const introObserver = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            /* Parte l'H1 lettera per lettera (28ms per lettera) e poi compare tutto il paragrafo insieme */
-            animateLetters(introHeading, 100, 28, () => {
-              introText.classList.add('is-visible');
-            });
+            introSection.classList.add('is-visible');
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.3 }
     );
 
     introObserver.observe(introSection);
   }
 }
+
+// Linea sottile sotto la navbar desktop quando si scrolla
+  const siteHeader = document.querySelector(".site-header");
+  if (siteHeader) {
+    const toggleHeaderBorder = () => {
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 10);
+    };
+    toggleHeaderBorder();
+    window.addEventListener("scroll", toggleHeaderBorder, { passive: true });
+  }

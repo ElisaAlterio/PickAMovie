@@ -202,6 +202,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     resultsSection.hidden = false;
+    if (window.mostraAttoriComuni) window.mostraAttoriComuni(targetFilm, movies);
     resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -279,8 +280,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderPicker(getFilteredMovies());
   });
 
+    // Pulsante X personalizzato per cancellare la ricerca
+  const clearBtn = document.getElementById("cerca-film-reset");
+
+  if (clearBtn) {
+    searchInput.addEventListener("input", () => {
+      clearBtn.hidden = searchInput.value === "";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.dispatchEvent(new Event("input")); // aggiorna la griglia e nasconde la X
+      searchInput.focus();
+    });
+  }
+
   resetBtn.addEventListener("click", () => {
     selectedId = null;
+    if (window.azzeraAttoriComuni) window.azzeraAttoriComuni();
     resultsSection.hidden = true;
     renderPicker(getFilteredMovies());
     searchInput.focus();
@@ -310,3 +327,358 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   renderPicker(movies);
 });
+
+/* =========================================================
+   Selezione basata sugli attori (dati da Wikidata)
+   ========================================================= */
+(function () {
+  const blocco = document.getElementById("attori-comuni");
+  if (!blocco) return;
+
+  const nomeFilmEl = document.getElementById("attori-film-nome");
+  const statusEl = document.querySelector("#attori-stato .data-status");
+  const legendaEl = document.getElementById("attori-legenda");
+  const listaEl = document.getElementById("attori-lista");
+
+  /* Indirizzi dei servizi. Per provare lo stato d'errore basta
+     sbagliare di proposito uno di questi due indirizzi. */
+  const API_URL = "https://www.wikidata.org/w/api.php";
+  const SPARQL_URL = "https://query.wikidata.org/sparql";
+
+  const MAX_ATTORI = 6;            // attori mostrati
+  const MAX_FILM_PER_ATTORE = 4;   // film mostrati per ogni attore
+  const SOGLIA_NOTORIETA = 15;     // un film conta se ha almeno 15 versioni linguistiche su Wikipedia
+  const RITARDO_MS = 300;          // evita richieste se l'utente clicca molto in fretta
+  const TIMEOUT_MS = 40000;
+
+  const TIPI_FILM = "wd:Q11424 wd:Q24869 wd:Q202866 wd:Q29168811";
+
+  let catalogo = [];         // i film del sito (passati da consigliati.js)
+  let richiestaCorrente = 0; // per ignorare le risposte di scelte già superate
+  const cacheId = new Map();         // film del sito -> identificativo Wikidata
+  const cacheAttori = new Map();     // identificativo -> dati già scaricati
+
+  /* ---------- Stati della sezione ---------- */
+  function setStatus(stato, messaggio = "") {
+    statusEl.className = "data-status";
+    if (stato === "idle" || stato === "data") {
+      statusEl.hidden = true;
+      statusEl.textContent = "";
+      return;
+    }
+    statusEl.hidden = false;
+    if (stato === "error") statusEl.classList.add("data-status--error");
+    if (stato === "empty") statusEl.classList.add("data-status--empty");
+    statusEl.textContent = messaggio;
+  }
+
+  function svuota() {
+    listaEl.textContent = "";
+    legendaEl.hidden = true;
+  }
+
+  function messaggioErrore(err) {
+    if (err && err.name === "AbortError") {
+      return "Wikidata sta impiegando troppo tempo a rispondere. Riprova tra poco.";
+    }
+    if (err && err.status === 429) {
+      return "Wikidata ha ricevuto troppe richieste. Aspetta qualche secondo e riprova.";
+    }
+    if (err && (err.status === 500 || err.status === 504)) {
+      return "Wikidata non è riuscito a elaborare la richiesta. Riprova tra poco.";
+    }
+    return "Non riesco a contattare Wikidata in questo momento. I film consigliati qui sopra restano disponibili: riprova più tardi.";
+  }
+
+  /* ---------- Rete ---------- */
+  async function richiediJson(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+      const risposta = await fetch(url, { signal: controller.signal });
+      if (!risposta.ok) {
+        const errore = new Error(`HTTP ${risposta.status}`);
+        errore.status = risposta.status;
+        throw errore;
+      }
+      return await risposta.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function sparql(query) {
+    const params = new URLSearchParams({ query, format: "json" });
+    const dati = await richiediJson(`${SPARQL_URL}?${params}`);
+    return dati.results.bindings;
+  }
+
+  /* ---------- Collegare un film del sito a Wikidata ---------- */
+  async function cercaCandidati(testo, lingua) {
+    const params = new URLSearchParams({
+      action: "wbsearchentities",
+      search: testo,
+      language: lingua,
+      uselang: lingua,
+      type: "item",
+      limit: "10",
+      format: "json",
+      origin: "*"
+    });
+    const dati = await richiediJson(`${API_URL}?${params}`);
+    return (dati.search || []).map((s) => s.id).filter((id) => /^Q\d+$/.test(id));
+  }
+
+  /* Tra i candidati tiene solo i film veri (la ricerca restituisce
+     anche libri, colonne sonore, serie...), con l'anno di uscita. */
+  async function filtraFilm(ids) {
+    const query = `SELECT ?item ?anno WHERE {
+  VALUES ?item { ${ids.map((i) => "wd:" + i).join(" ")} }
+  VALUES ?tipo { ${TIPI_FILM} }
+  ?item wdt:P31 ?tipo .
+  OPTIONAL { ?item wdt:P577 ?data . BIND(YEAR(?data) AS ?anno) }
+}`;
+    const righe = await sparql(query);
+    const perId = new Map();
+    righe.forEach((b) => {
+      const qid = b.item.value.split("/").pop();
+      const anno = b.anno ? Number(b.anno.value) : null;
+      const esistente = perId.get(qid);
+      if (!esistente) {
+        perId.set(qid, { id: qid, anno });
+      } else if (anno && (!esistente.anno || anno < esistente.anno)) {
+        esistente.anno = anno;
+      }
+    });
+    return ids.filter((id) => perId.has(id)).map((id) => perId.get(id));
+  }
+
+  // Sceglie il candidato giusto grazie all'anno del film nel foglio
+  function scegliPerAnno(candidati, anno) {
+    if (candidati.length === 0) return null;
+    if (!anno) return candidati[0];
+    const esatto = candidati.find((c) => c.anno === anno);
+    if (esatto) return esatto;
+    return candidati.find((c) => c.anno && Math.abs(c.anno - anno) <= 1) || null;
+  }
+
+  /* Se nel foglio c'è la colonna "wikidata_id" viene usata (collegamento
+     esatto); altrimenti l'identificativo si ricava da titolo e anno. */
+  async function trovaQid(film) {
+    if (film.wikidata_id && /^Q\d+$/i.test(film.wikidata_id)) {
+      return film.wikidata_id.toUpperCase();
+    }
+    const chiave = `${film.titolo}|${film.anno}`;
+    if (cacheId.has(chiave)) return cacheId.get(chiave);
+
+    const anno = Number(film.anno) || null;
+    let qid = null;
+    for (const lingua of ["it", "en"]) {
+      const ids = await cercaCandidati(film.titolo, lingua);
+      if (ids.length === 0) continue;
+      const scelto = scegliPerAnno(await filtraFilm(ids), anno);
+      if (scelto) {
+        qid = scelto.id;
+        break;
+      }
+    }
+    cacheId.set(chiave, qid);
+    return qid;
+  }
+
+  /* ---------- Attori del film e loro altri film ---------- */
+  function costruisciQueryAttori(qid) {
+    return `SELECT ?attore ?nome ?film ?filmLabel ?anno ?pop WHERE {
+  wd:${qid} wdt:P161 ?attore .
+  ?attore rdfs:label ?nome .
+  FILTER(LANG(?nome) = "en")
+  ?film wdt:P161 ?attore .
+  FILTER(?film != wd:${qid})
+  VALUES ?tipo { ${TIPI_FILM} }
+  ?film wdt:P31 ?tipo .
+  ?film wikibase:sitelinks ?pop .
+  FILTER(?pop >= ${SOGLIA_NOTORIETA})
+  OPTIONAL { ?film wdt:P577 ?data . BIND(YEAR(?data) AS ?anno) }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "it,en". }
+}`;
+  }
+
+  // Raggruppa le righe per attore
+  function raggruppaPerAttore(righe) {
+    const perAttore = new Map();
+    righe.forEach((b) => {
+      const label = b.filmLabel ? b.filmLabel.value : "";
+      if (!label || /^Q\d+$/.test(label)) return; // film senza titolo in Wikidata
+      const attoreId = b.attore.value.split("/").pop();
+      const filmId = b.film.value.split("/").pop();
+      const anno = b.anno ? Number(b.anno.value) : null;
+      const pop = b.pop ? Number(b.pop.value) : 0;
+
+      if (!perAttore.has(attoreId)) {
+        perAttore.set(attoreId, { nome: b.nome.value, film: new Map() });
+      }
+      const filmDellAttore = perAttore.get(attoreId).film;
+      const esistente = filmDellAttore.get(filmId);
+      if (!esistente) {
+        filmDellAttore.set(filmId, { id: filmId, label, anno, pop });
+      } else if (anno && (!esistente.anno || anno < esistente.anno)) {
+        esistente.anno = anno;
+      }
+    });
+    return perAttore;
+  }
+
+  /* ---------- Confronto con il catalogo del sito ---------- */
+  function normalizza(testo) {
+    return (testo || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function nelCatalogo(qid, titolo, anno) {
+    const titoloNorm = normalizza(titolo);
+    return catalogo.some((film) => {
+      if (film.wikidata_id && /^Q\d+$/i.test(film.wikidata_id)) {
+        return film.wikidata_id.toUpperCase() === qid;
+      }
+      if (normalizza(film.titolo) !== titoloNorm) return false;
+      const annoFoglio = Number(film.anno);
+      return !anno || !annoFoglio || Math.abs(annoFoglio - anno) <= 1;
+    });
+  }
+
+  /* Prima gli attori con più film nel catalogo, poi quelli con film più noti.
+     Per ogni attore, prima i film del catalogo, poi i più noti. */
+  function preparaVoci(perAttore) {
+    const voci = [];
+    perAttore.forEach((attore) => {
+      const film = Array.from(attore.film.values()).map((f) => ({
+        ...f,
+        catalogo: nelCatalogo(f.id, f.label, f.anno)
+      }));
+      film.sort((a, b) => Number(b.catalogo) - Number(a.catalogo) || b.pop - a.pop);
+
+      voci.push({
+        nome: attore.nome,
+        film,
+        nCatalogo: film.filter((f) => f.catalogo).length,
+        notorieta: film.slice(0, MAX_FILM_PER_ATTORE).reduce((somma, f) => somma + f.pop, 0)
+      });
+    });
+    voci.sort(
+      (a, b) =>
+        b.nCatalogo - a.nCatalogo ||
+        b.notorieta - a.notorieta ||
+        a.nome.localeCompare(b.nome, "it")
+    );
+    return voci.slice(0, MAX_ATTORI);
+  }
+
+  /* ---------- Visualizzazione ---------- */
+  function mostraVoci(voci) {
+    listaEl.textContent = "";
+
+    voci.forEach((voce) => {
+      const li = document.createElement("li");
+      li.className = "attori-item";
+
+      const nome = document.createElement("strong");
+      nome.className = "attori-nome";
+      nome.textContent = voce.nome;
+
+      const elenco = document.createElement("ul");
+      elenco.className = "attori-film";
+
+      voce.film.slice(0, MAX_FILM_PER_ATTORE).forEach((f) => {
+        const chip = document.createElement("li");
+        chip.className = f.catalogo ? "attori-chip attori-chip--catalogo" : "attori-chip";
+        chip.append(f.anno ? `${f.label} (${f.anno})` : f.label);
+
+        if (f.catalogo) {
+          const nota = document.createElement("span");
+          nota.className = "visually-hidden";
+          nota.textContent = " (nel catalogo)";
+          chip.append(nota);
+        }
+        elenco.append(chip);
+      });
+
+      const altri = voce.film.length - MAX_FILM_PER_ATTORE;
+      if (altri > 0) {
+        const piu = document.createElement("li");
+        piu.className = "attori-altri";
+        piu.textContent = `e altri ${altri} film`;
+        elenco.append(piu);
+      }
+
+      li.append(nome, elenco);
+      listaEl.append(li);
+    });
+
+    legendaEl.hidden = false;
+  }
+
+  /* ---------- Flusso principale ---------- */
+  async function elabora(film, id) {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, RITARDO_MS));
+      if (id !== richiestaCorrente) return;
+
+      const qid = await trovaQid(film);
+      if (id !== richiestaCorrente) return;
+
+      if (!qid) {
+        setStatus(
+          "empty",
+          "Non riesco a collegare questo film a Wikidata, quindi non posso mostrare gli altri film dei suoi attori."
+        );
+        return;
+      }
+
+      let perAttore = cacheAttori.get(qid);
+      if (!perAttore) {
+        perAttore = raggruppaPerAttore(await sparql(costruisciQueryAttori(qid)));
+        cacheAttori.set(qid, perAttore);
+      }
+      if (id !== richiestaCorrente) return;
+
+      const voci = preparaVoci(perAttore);
+      if (voci.length === 0) {
+        setStatus(
+          "empty",
+          "Wikidata non elenca gli attori di questo film, oppure non trova altri film molto noti con gli stessi attori."
+        );
+        return;
+      }
+
+      setStatus("data");
+      mostraVoci(voci);
+    } catch (err) {
+      if (id !== richiestaCorrente) return;
+      console.error("Errore Wikidata:", err);
+      svuota();
+      setStatus("error", messaggioErrore(err));
+    }
+  }
+
+  /* ---------- Funzioni usate da consigliati.js ---------- */
+  window.mostraAttoriComuni = function (film, filmDelSito) {
+    catalogo = Array.isArray(filmDelSito) ? filmDelSito : [];
+    const id = ++richiestaCorrente;
+    nomeFilmEl.textContent = film.titolo;
+    svuota();
+    setStatus("loading", `Cerco gli attori di ${film.titolo} su Wikidata…`);
+    elabora(film, id);
+  };
+
+  window.azzeraAttoriComuni = function () {
+    richiestaCorrente++;
+    svuota();
+    setStatus("idle");
+  };
+
+  setStatus("idle");
+})();

@@ -62,3 +62,24 @@ Che cosa è stato modificato:
 
 ## Sessione 5
 Test per verificare se l'API Wikidata funziona, con codice html generato da Claude.
+
+## Sessione 6
+Cambiamenti sulla grafica.
+Integrazione dell'API Wikidata usando Claude.
+Impostazione del footer.
+
+Che cosa è stato modificato:
+  * **Nuova navbar desktop (style.css / script.js):** sostituzione della navbar a pillola fluttuante su viewport 1280px con una barra sticky a tutta larghezza color sfondo (--color-bg), brand Pick A Movie a sinistra, voci di navigazione a destra e comparsa di una linea sottile inferiore color testo (--color-text) allo scorrimento.
+  * **Ottimizzazione delle spaziature verticali (style.css):** riduzione del padding-top di .page-section su desktop (1280px) per avvicinare le intestazioni alle pagine Generi, Durata e Consigliati per te.
+  * **Inversione cromatica della sezione Hero**(sfondo --color-bg e titolo animato Pick A Movie in --color-text).
+  * **Trasformazione della sezione introduttiva** #intro in un blocco a tutto schermo (100vh) scuro (--color-text) con titolo fisso compattato su 4 righe (max-width: 15ch), privo di animazione lettera per lettera.
+
+Cosa è stato aggiunto:
+  * **Inserimento di 5 pillole interattive animabili allo scroll** (Regista, Generi, Simili, Attori, Durata) con font Unbounded, sfondo rosso primario (--color-primary), stato hover in rosso terziario (--color-tertiary) e collegamenti diretti alle pagine del sito (generi.html, durata.html, consigliati.html).
+  * **Wikidata API** nella pagina Consigliati per te, quando si seleziona un film compaiono gli attori e altri film in cui si possono trovare.
+
+Problemi risolti:
+  * **Sovrapposizione tra pillole e testo nella Home:** dopo aver ingrandito le pillole con il font Unbounded, le etichette laterali toccavano le lettere dell'intestazione; risolto riducendo max-width di .intro-heading a 15ch, allargando .intro-stage a 1180px, aumentando i margini esterni delle pillole su 768px e 1280px e impostando z-index: 3 su .intro-pills per garantire la piena cliccabilità di ogni link.
+  * **Verifica responsive e accessibilità:** controllata la disposizione delle pillole in flex-wrap su 375px (senza scorrimento orizzontale) e il posizionamento assoluto su 768px e 1280px, mantenendo visibili gli stati :focus-visible per la navigazione da tastiera.
+  * **Posizionamento sbagliato degli elementi dell'API nell'html** che non facevano seguire le stesse regole grafiche dei film basati sui contenuti.
+  * **Linee di separazione** con spessori diverse a causa dell'errato posizionamento del codice nel file css.

@@ -268,7 +268,7 @@ body {
   position: relative;
   width: 100%;
   min-height: 100vh;
-  background-color: var(--color-text);
+  background-color: var(--color-bg);
   border-bottom: 1.5px solid var(--color-text);
   display: flex;
   align-items: center;
@@ -292,7 +292,7 @@ body {
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 9vw, 6.5rem);
   line-height: 0.95;
-  color: var(--color-bg);
+  color: var(--color-text);
   text-align: center;
   user-select: none;
   min-height: 1em;
@@ -343,46 +343,271 @@ body {
 }
 
 /* =========================================================
-   6. SEZIONE INTRODUTTIVA (H1 + Descrizione centrata)
+   6. SEZIONE INTRODUTTIVA A TUTTO SCHERMO + PILLOLE LINK
    ========================================================= */
 .intro-section {
-  padding-top: 4.5rem;
-  padding-bottom: 4.5rem;
+  min-height: 100vh;
+  background-color: var(--color-text);
+  color: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 1.25rem;
   border-bottom: 1.5px solid var(--color-text);
   text-align: center;
+  overflow: hidden;
+}
+
+.intro-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 1180px;
 }
 
 .intro-heading {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
-  font-weight: normal;
+  font-size: clamp(2rem, 4.4vw, 3.65rem);
+  font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--color-text);
-  margin: 0 auto 1.75rem;
-  max-width: 24ch;
-}
-
-/* Impedisce alle parole animate di spezzarsi a metà a fine riga */
-.intro-word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.intro-text {
-  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
-  line-height: 1.7;
-  color: var(--color-text);
+  line-height: 1.18;
+  color: var(--color-bg);
   margin: 0 auto;
-  max-width: 58ch;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
+  max-width: 15ch;
 }
 
-.intro-text.is-visible {
+/* Contenitore pillole su 375px (layout compatto e senza sovrapposizioni) */
+.intro-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 2.25rem;
+  position: relative;
+  z-index: 3;
+}
+
+.intro-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 2.1rem;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  /* Stato iniziale: nascoste nello sfondo nero */
+  opacity: 0;
+  transform: scale(0.72) rotate(var(--pill-rot, 0deg));
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease;
+}
+
+/* Stato visibile attivato allo scroll */
+.intro-section.is-visible .intro-pill {
   opacity: 1;
-  transform: translateY(0);
+  transform: scale(1) rotate(var(--pill-rot, 0deg));
+}
+
+/* Comparsa sfalsata una dopo l'altra */
+.intro-section.is-visible .pill-regista { transition-delay: 0.08s, 0.08s, 0s; }
+.intro-section.is-visible .pill-generi  { transition-delay: 0.18s, 0.18s, 0s; }
+.intro-section.is-visible .pill-simili  { transition-delay: 0.28s, 0.28s, 0s; }
+.intro-section.is-visible .pill-durata  { transition-delay: 0.38s, 0.38s, 0s; }
+.intro-section.is-visible .pill-attori  { transition-delay: 0.48s, 0.48s, 0s; }
+
+/* Hover e focus: colore terziario */
+.intro-pill:hover,
+.intro-pill:focus-visible {
+  background-color: var(--color-tertiary);
+  color: var(--color-bg);
+  transform: scale(1.06) rotate(var(--pill-rot, 0deg));
+}
+
+.intro-pill:focus-visible {
+  outline: 2px solid var(--color-bg);
+  outline-offset: 4px;
+}
+
+/* Da Tablet (768px): pillole ben distanziate attorno al blocco testo */
+@media (min-width: 768px) {
+  .intro-stage {
+    padding: 6.5rem 2rem;
+  }
+
+  .intro-pills {
+    position: absolute;
+    inset: 0;
+    margin-top: 0;
+    pointer-events: none;
+  }
+
+  .intro-pill {
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  /* REGISTA: ben sopra "Anche stasera" */
+  .pill-regista {
+    top: 0.25rem;
+    left: 48%;
+    --pill-rot: -9deg;
+    transform: translateX(-50%) scale(0.72) rotate(var(--pill-rot));
+  }
+  .intro-section.is-visible .pill-regista {
+    transform: translateX(-50%) scale(1) rotate(var(--pill-rot));
+  }
+  .pill-regista:hover,
+  .pill-regista:focus-visible {
+    transform: translateX(-50%) scale(1.06) rotate(var(--pill-rot));
+  }
+
+  /* GENERI: tutta a sinistra fuori dal testo */
+  .pill-generi {
+    top: 22%;
+    left: 0;
+    --pill-rot: 0deg;
+  }
+
+  /* SIMILI: tutta a destra fuori dal testo */
+  .pill-simili {
+    top: 21%;
+    right: 0;
+    --pill-rot: 13deg;
+  }
+
+  /* DURATA: in basso a destra, spostata verso il bordo */
+  .pill-durata {
+    bottom: 13%;
+    right: 2%;
+    --pill-rot: 0deg;
+  }
+
+  /* ATTORI: in basso a sinistra sotto "scegliere?" */
+  .pill-attori {
+    bottom: 0.25rem;
+    left: 14%;
+    --pill-rot: 12deg;
+  }
+}
+
+/* Desktop (1280px): ampio respiro attorno al titolo */
+@media (min-width: 1280px) {
+  .intro-stage {
+    padding: 7rem 3rem;
+  }
+
+  .pill-generi {
+    left: 2%;
+  }
+
+  .pill-simili {
+    right: 2%;
+  }
+
+  .pill-durata {
+    right: 7%;
+  }
+
+  .pill-attori {
+    left: 19%;
+  }
+}
+
+/* Da Tablet (768px) e Desktop (1280px): posizionamento attorno al testo come nello screenshot */
+@media (min-width: 768px) {
+  .intro-stage {
+    padding: 4.5rem 2.5rem;
+  }
+
+  .intro-pills {
+    position: absolute;
+    inset: 0;
+    margin-top: 0;
+    pointer-events: none;
+  }
+
+  .intro-pill {
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  /* REGISTA: in alto sopra "Anche stasera", leggermente inclinato */
+  .pill-regista {
+    top: 0.25rem;
+    left: 48%;
+    --pill-rot: -9deg;
+    transform: translateX(-50%) scale(0.72) rotate(var(--pill-rot));
+  }
+  .intro-section.is-visible .pill-regista {
+    transform: translateX(-50%) scale(1) rotate(var(--pill-rot));
+  }
+  .pill-regista:hover,
+  .pill-regista:focus-visible {
+    transform: translateX(-50%) scale(1.06) rotate(var(--pill-rot));
+  }
+
+  /* GENERI: a sinistra di "Anche stasera", orizzontale */
+  .pill-generi {
+    top: 23%;
+    left: 3%;
+    --pill-rot: 0deg;
+  }
+
+  /* SIMILI: a destra di "Anche stasera", inclinato verso il basso */
+  .pill-simili {
+    top: 22%;
+    right: 3%;
+    --pill-rot: 13deg;
+  }
+
+  /* DURATA: in basso a destra accanto a "scegliere?", orizzontale */
+  .pill-durata {
+    bottom: 16%;
+    right: 11%;
+    --pill-rot: 0deg;
+  }
+
+  /* ATTORI: in basso a sinistra sotto "scegliere?", inclinato */
+  .pill-attori {
+    bottom: 1%;
+    left: 20%;
+    --pill-rot: 12deg;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pill-generi {
+    left: 6%;
+  }
+
+  .pill-simili {
+    right: 6%;
+  }
+
+  .pill-durata {
+    right: 14%;
+  }
+
+  .pill-attori {
+    left: 23%;
+  }
 }
 
 /* =========================================================
@@ -390,18 +615,114 @@ body {
    ========================================================= */
 
 .site-footer {
-  border-top: 1.5px solid var(--color-text);
-  padding-top: 2rem;
-  padding-bottom: 2rem;
+  padding: 3.5rem 0 2.5rem;
+  font-family: var(--font-body);
   font-size: 0.9rem;
+  color: var(--color-bg);
+  background-color: var(--color-text);
 }
 
 .site-footer p {
   margin: 0.35rem 0;
 }
 
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+/* Sul fondo scuro il contorno del focus deve essere chiaro */
+.site-footer a:focus-visible {
+  outline-color: var(--color-bg);
+}
+
+.footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2.5rem;
+}
+
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.footer-nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-nav-list > li > a,
+.footer-nav-title {
+  display: inline-block;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.footer-sublist {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-sublist li {
+  margin: 0.25rem 0;
+}
+
+.footer-sublist a {
+  font-size: 1rem;
+}
+
+/* Linea sottile e crediti */
+.footer-credits-block {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 0.2px solid var(--color-bg);
+}
+
+.footer-credits-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .footer-credits {
-  color: var(--color-tertiary);
+  max-width: 75ch;
+  line-height: 1.6;
+  color: var(--color-bg);
+}
+
+.footer-credits a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footer-tmdb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.footer-tmdb img {
+  width: auto;
+  height: 12px;
 }
 
 /* =========================================================
@@ -450,7 +771,7 @@ body {
 }
 
 @media (min-width: 1280px) {
-  /* Sparisce l'hamburger e compare la navbar a pillola sticky */
+  /* Sparisce l'hamburger e compare la navbar piena sticky */
   .menu-toggle,
   .mobile-nav,
   .nav-backdrop {
@@ -458,38 +779,41 @@ body {
   }
 
   .site-header {
-    top: 1.5rem;
-    justify-content: center;
-    align-items: flex-start;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    height: auto;
+    width: 100%;
+    padding: 0;
+    pointer-events: auto;
+    background-color: var(--color-bg);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease;
+  }
+
+  /* Linea sottile color testi che compare allo scroll */
+  .site-header.is-scrolled {
+    border-bottom-color: rgba(28, 29, 33, 0.22);
   }
 
   .desktop-nav {
-    pointer-events: auto;
     width: 100%;
-    max-width: 880px;
-    min-height: 3.75rem;
-    background-color: var(--color-primary);
-    border-radius: 9999px;
-    padding: 0.6rem 2.25rem 0.6rem 0.75rem;
+    padding: 1.25rem 2.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 8px 24px rgba(28, 29, 33, 0.18);
+    background-color: var(--color-bg);
   }
 
-  /* Badge brand a sinistra dentro la pillola */
+  /* Brand a sinistra */
   .desktop-brand {
     display: inline-flex;
     align-items: center;
-    padding: 0.65rem 1.4rem;
-    border-radius: 9999px;
-    background-color: var(--color-bg);
+    padding: 0;
+    background: none;
     color: var(--color-text);
     font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-size: 1.75rem;
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
@@ -500,6 +824,7 @@ body {
     color: var(--color-primary);
   }
 
+  /* Voci di navigazione tutte a destra */
   .desktop-nav-list {
     list-style: none;
     margin: 0;
@@ -522,7 +847,7 @@ body {
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.2;
-    color: var(--color-bg);
+    color: var(--color-text);
     text-decoration: none;
     white-space: nowrap;
     transition: color 0.2s ease;
@@ -530,13 +855,13 @@ body {
 
   .desktop-nav-list > li > a:hover,
   .desktop-dropdown-toggle:hover {
-    color: var(--color-tertiary);
+    color: var(--color-primary);
   }
 
   .desktop-nav-list > li > a:focus-visible,
   .desktop-dropdown-toggle:focus-visible,
   .desktop-brand:focus-visible {
-    outline: 2px solid var(--color-bg);
+    outline: 2px solid var(--color-primary);
     outline-offset: 4px;
     border-radius: 6px;
   }
@@ -549,23 +874,23 @@ body {
     transform: rotate(180deg);
   }
 
-  /* Tendina desktop per Generi e Durata in colore primario */
+  /* Tendina desktop per Generi e Durata */
   .desktop-dropdown {
     position: relative;
   }
 
   .desktop-sublist {
     position: absolute;
-    top: calc(100% + 1.15rem);
-    left: 0;
+    top: calc(100% + 0.85rem);
+    right: 0;
     min-width: 165px;
     list-style: none;
     margin: 0;
-    padding: 0.65rem 0;
-    background-color: var(--color-primary);
-    border: none;
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgba(28, 29, 33, 0.22);
+    padding: 0.55rem 0;
+    background-color: var(--color-bg);
+    border: 1.5px solid var(--color-text);
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(28, 29, 33, 0.12);
     z-index: 600;
   }
 
@@ -579,17 +904,17 @@ body {
     font-family: var(--font-body);
     font-size: 0.95rem;
     font-weight: 600;
-    color: var(--color-bg);
+    color: var(--color-text);
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
   .desktop-sublist a:hover {
-    color: var(--color-tertiary);
+    color: var(--color-primary);
   }
 
   .desktop-sublist a:focus-visible {
-    outline: 2px solid var(--color-bg);
+    outline: 2px solid var(--color-primary);
     outline-offset: -3px;
   }
 
@@ -599,9 +924,9 @@ body {
   }
 
   .page-section {
-    padding-top: 8rem;
+    padding-top: 2.25rem;
   }
-  }
+}
 
 /* =========================================================
    PAGINA GENERI (375px, 768px, 1280px)
@@ -839,7 +1164,7 @@ body {
 /* Desktop (1280px) */
 @media (min-width: 1280px) {
   .page-section {
-    padding-top: 8rem;
+    padding-top: 2.25rem;
   }
 
   .page-section > .container {
@@ -980,6 +1305,57 @@ body {
 .consigliati-search:focus::placeholder {
   color: var(--color-bg);
   opacity: 0.85;
+}
+
+/* Barra di ricerca con pulsante X personalizzato */
+.search-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.search-wrap .consigliati-search {
+  padding-right: 3rem;
+}
+
+/* Nasconde la X predefinita dei browser */
+.consigliati-search::-webkit-search-cancel-button,
+.consigliati-search::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+/* Quando il campo è rosso (in uso), la X prende il colore dello sfondo */
+.consigliati-search:focus + .search-clear {
+  color: var(--color-bg);
+}
+
+@media (min-width: 768px) {
+  .search-wrap {
+    max-width: 460px;
+  }
 }
 
 .consigliati-count,
@@ -1206,5 +1582,111 @@ body {
 @media (min-width: 768px) {
   .carousel-btn {
     display: inline-flex;
+  }
+}
+
+/* =========================================================
+   SELEZIONE BASATA SUGLI ATTORI (dati Wikidata)
+   ========================================================= */
+.attori-block {
+  margin-top: 2.5rem;
+}
+
+.attori-legenda {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+}
+
+.attori-lista {
+  position: relative;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attori-item {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 0;
+  font-family: var(--font-body);
+}
+
+.attori-nome {
+  font-size: 1.05rem;
+}
+
+.attori-film {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attori-chip {
+  padding: 0.25rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  border: 2px solid var(--color-text);
+  border-radius: 999px;
+}
+
+.attori-chip--catalogo {
+  color: var(--color-bg);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.attori-altri {
+  font-size: 0.85rem;
+}
+
+.attori-credito {
+  margin: 1.5rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+}
+
+.attori-credito a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Linee separatrici a tutta larghezza dello schermo */
+.attori-lista::before,
+.attori-item::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: 0;
+  border-top: 3px solid var(--color-text);
+}
+
+.attori-lista::before {
+  top: 0;
+}
+
+.attori-item::after {
+  bottom: 0;
+}
+
+/* Evita lo scorrimento orizzontale causato dalle linee più larghe della pagina */
+.consigliati-results {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  .attori-item {
+    grid-template-columns: 12rem 1fr;
+    align-items: start;
+    gap: 1.5rem;
   }
 }
