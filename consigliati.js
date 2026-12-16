@@ -90,6 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (img.dataset.src) {
         img.src = img.dataset.src;
         img.removeAttribute("data-src");
+        segnaCaricamentoLocandina(img);
       }
       obs.unobserve(img);
     });
@@ -129,7 +130,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       card.addEventListener("click", () => {
         selectedId = filmKey;
         renderPicker(getFilteredMovies(), true);
-        renderPicker(getFilteredMovies());
         showRecommendations(film);
       });
 
@@ -191,6 +191,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       info.append(title, year, director, desc);
       card.append(badge, img, info);
+      segnaCaricamentoLocandina(img);
 
       card.addEventListener("click", () => {
         if (window.matchMedia("(min-width: 1280px)").matches) return;

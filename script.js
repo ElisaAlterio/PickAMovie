@@ -168,3 +168,14 @@ if (introSection) {
     toggleHeaderBorder();
     window.addEventListener("scroll", toggleHeaderBorder, { passive: true });
   }
+
+/* --- Stato "caricamento" delle locandine --- */
+function segnaCaricamentoLocandina(img) {
+  const card = img.closest(".film-card");
+  if (!card || img.complete) return;
+
+  card.classList.add("is-loading");
+  const finito = () => card.classList.remove("is-loading");
+  img.addEventListener("load", finito, { once: true });
+  img.addEventListener("error", finito, { once: true });
+}

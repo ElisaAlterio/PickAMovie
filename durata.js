@@ -75,6 +75,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (img.dataset.src) {
         img.src = img.dataset.src;
         img.removeAttribute("data-src");
+        segnaCaricamentoLocandina(img);
       }
       obs.unobserve(img);
     });

@@ -62,6 +62,7 @@ Che cosa è stato modificato:
 
 ## Sessione 5
 Test per verificare se l'API Wikidata funziona, con codice html generato da Claude.
+Ho aperto il sito da Github Pages per controllare che funzionasse anche non in locale, per poter poi procedere all'integrazione dell'API sul mio sito.
 
 ## Sessione 6
 Cambiamenti sulla grafica.
@@ -83,3 +84,26 @@ Problemi risolti:
   * **Verifica responsive e accessibilità:** controllata la disposizione delle pillole in flex-wrap su 375px (senza scorrimento orizzontale) e il posizionamento assoluto su 768px e 1280px, mantenendo visibili gli stati :focus-visible per la navigazione da tastiera.
   * **Posizionamento sbagliato degli elementi dell'API nell'html** che non facevano seguire le stesse regole grafiche dei film basati sui contenuti.
   * **Linee di separazione** con spessori diverse a causa dell'errato posizionamento del codice nel file css.
+  * **Il paragrafo del conteggio dei film era stato cancellato:** lo script andava in errore e il carosello restava vuoto. L'ho rimesso.
+  * **Il blocco degli attori era fuori dal contenitore dei risultati:** era sempre visibile e attaccato al bordo. L'ho spostato dentro.
+  * **Le linee tra gli attori avevano spessori diversi:** le ho disegnate con un bordo invece che con un rettangolo trasformato.
+  * **Il click sulle locandine ridisegnava la fila due volte e riportava il carosello all'inizio:** ho eliminato la chiamata doppia.
+  * Frammenti di HTML duplicati in fondo a `consigliati.html` e `</main>` mancante in `index.html`: sistemati.
+
+## Sessione 7
+Revisione degli stati di caricamento, dati, nessun dato ed errore.
+**Come è stato verificato:**
+Ho provato ogni stato una pagina alla volta (generi, durata, consigliati) con gli strumenti per sviluppatori del browser e ripristinato i file con `git restore` dopo ogni prova.
+
+| Stato | Come l'ho provato | Cosa ho visto | generi | durata | consigliati |
+|---|---|---|---|---|---|
+| Caricamento | Network, Slow 3G, cache disattivata | Messaggio di caricamento, poi i film | [✔ / ✘] | [✔ / ✘] | [✔ / ✘] |
+| Dati | Ricarica normale | Film mostrati, messaggio nascosto | [✔ / ✘] | [✔ / ✘] | [✔ / ✘] |
+| Nessun dato | `data-csv` che punta a un CSV con la sola intestazione | Messaggio "nessun film" | [✔ / ✘] | [✔ / ✘] | [✔ / ✘] |
+| Errore | Indirizzo del CSV sbagliato di una lettera | Messaggio d'errore in rosso | [✔ / ✘] | [✔ / ✘] | [✔ / ✘] |
+
+API Wikidata (blocco attori):
+- Caricamento: [✔ / ✘] con Slow 3G.
+- Dati: [✔ / ✘] dal sito pubblicato su GitHub Pages.
+- Nessun dato: [✔ / ✘] alzando temporaneamente la soglia di notorietà.
+- Errore: [✔ / ✘] sbagliando di proposito l'indirizzo di Wikidata; il messaggio compare solo nel blocco attori e i 5 consigliati restano.
