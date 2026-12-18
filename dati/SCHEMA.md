@@ -4,7 +4,7 @@
 I dati del catalogo provengono da un **Foglio Google** pubblicato sul web in formato **CSV** e letto lato client tramite la libreria **Papa Parse** (caricata da CDN).
 
 ## 2. Entità principale: `Film`
-Il dataset rappresenta i film disponibili nel catalogo di Netflix Italia selezionati per il progetto.
+Il dataset rappresenta un catalogo di 100 film.
 
 ### Campi (colonne del foglio CSV)
 

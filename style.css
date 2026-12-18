@@ -725,6 +725,33 @@ body {
   height: 12px;
 }
 
+@media (min-width: 768px) {
+  .site-footer .footer-credits {
+    max-width: none;
+  }
+
+  .tmdb-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+    margin-left: 0.35rem;
+  }
+
+  .tmdb-inline img {
+    height: 12px;
+    width: auto;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-footer > .container {
+    max-width: none;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
 /* =========================================================
    8. INTESTAZIONE PAGINE INTERNE (Generi, Durata, Consigliati)
    ========================================================= */
@@ -1447,9 +1474,19 @@ body {
 /* Badge motivo leggermente compatto per testi come "STESSO REGISTA" o "AZIONE • THRILLER" */
 .film-reason-badge {
   max-width: calc(100% - 1.3rem);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media (min-width: 1280px) {
+  .film-reason-badge {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 @media (max-width: 767px) {
@@ -1666,7 +1703,7 @@ body {
   left: calc(50% - 50vw);
   width: 100vw;
   height: 0;
-  border-top: 3px solid var(--color-text);
+  border-top: 0.2px solid var(--color-text);
 }
 
 .attori-lista::before {

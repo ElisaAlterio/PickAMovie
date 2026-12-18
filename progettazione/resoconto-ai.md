@@ -92,7 +92,8 @@ Problemi risolti:
 
 ## Sessione 7
 Revisione degli stati di caricamento, dati, nessun dato ed errore.
-**Come è stato verificato:**
+
+Come è stato verificato:
 Ho provato ogni stato una pagina alla volta (generi, durata, consigliati) con gli strumenti per sviluppatori del browser e ripristinato i file con `git restore` dopo ogni prova.
 
 | Stato | Come l'ho provato | Cosa ho visto | generi | durata | consigliati |
@@ -107,3 +108,15 @@ API Wikidata (blocco attori):
 - Dati: [✔ / ✘] dal sito pubblicato su GitHub Pages.
 - Nessun dato: [✔ / ✘] alzando temporaneamente la soglia di notorietà.
 - Errore: [✔ / ✘] sbagliando di proposito l'indirizzo di Wikidata; il messaggio compare solo nel blocco attori e i 5 consigliati restano.
+
+## Sessione 8
+Ottimizzazione del footer.
+Visualizzando il sito web da tablet e Mobile ho notato dei problemi di Responsive, quindi ho risolto problemi di leggibilità per le viewport 375/768px nella pagina dei Consigliati.
+
+Che cosa è stato modificato:
+  * **Ottimizzazione del footer**:
+    - Mandare a capo la riga dei crediti subito dopo Wikidata (CC0). per migliorare la gerarchia di lettura.
+    - Nella viewport desktop (1280px), avvicinare gli elementi del footer ai margini laterali (2.5rem) per allinearli alla navbar superiore.
+    - Nelle viewport tablet (768px) e desktop (1280px), mantenere il logo TMDB e la dicitura ufficiale ("This product uses the TMDB API but is not endorsed or certified by TMDB.") su un'unica riga, lasciando la normale andata a capo su mobile (375px).
+
+  * **Risoluzione dei problemi di leggibilità su 375px e 768px:** nella pagina Consigliati per te, i badge rossi con il motivo della raccomandazione (.film-reason-badge) troncavano il testo con i puntini di sospensione (STESSO REGISTA • F...). È stato richiesto di far espandere il box mandando il testo a capo e centrandolo all'interno della pillola su mobile e tablet.
