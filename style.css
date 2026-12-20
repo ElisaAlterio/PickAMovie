@@ -832,23 +832,34 @@ body {
     background-color: var(--color-bg);
   }
 
-  /* Brand a sinistra */
+    /* Logo a sinistra */
   .desktop-brand {
     display: inline-flex;
     align-items: center;
     padding: 0;
     background: none;
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    line-height: 1;
     text-decoration: none;
-    white-space: nowrap;
-    transition: color 0.2s ease;
   }
 
-  .desktop-brand:hover {
-    color: var(--color-primary);
+  .brand-logo {
+    display: block;
+    width: auto;
+    height: 2.5rem;
+  }
+
+  .logo-letter {
+    fill: var(--color-text);
+  }
+
+  .logo-play {
+    fill: var(--color-primary);
+    transition: fill 0.25s ease;
+  }
+
+  /* Passando il mouse (o con Tab) il triangolo cambia colore */
+  .desktop-brand:hover .logo-play,
+  .desktop-brand:focus-visible .logo-play {
+    fill: var(--color-tertiary);
   }
 
   /* Voci di navigazione tutte a destra */
@@ -1747,4 +1758,31 @@ body {
   color: var(--color-text);
   text-align: center;
   pointer-events: none;
+}
+/* =========================================================
+   HOME — LOCANDINE CHE COMPAIONO CON IL MOUSE
+   ========================================================= */
+.hero-posters {
+  z-index: 0;
+}
+
+.hero-poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(5.5rem, 11vw, 11rem);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: clamp(6px, 0.8vw, 12px);
+  opacity: 0;
+  transform: translate3d(var(--px, 0), var(--py, 0), 0) translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(0.6);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.hero-poster.is-on {
+  opacity: 1;
+  transform: translate3d(var(--px, 0), var(--py, 0), 0) translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--s, 1));
+  transition: opacity 0.25s ease, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }

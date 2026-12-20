@@ -120,3 +120,6 @@ Che cosa è stato modificato:
     - Nelle viewport tablet (768px) e desktop (1280px), mantenere il logo TMDB e la dicitura ufficiale ("This product uses the TMDB API but is not endorsed or certified by TMDB.") su un'unica riga, lasciando la normale andata a capo su mobile (375px).
 
   * **Risoluzione dei problemi di leggibilità su 375px e 768px:** nella pagina Consigliati per te, i badge rossi con il motivo della raccomandazione (.film-reason-badge) troncavano il testo con i puntini di sospensione (STESSO REGISTA • F...). È stato richiesto di far espandere il box mandando il testo a capo e centrandolo all'interno della pillola su mobile e tablet.
+
+## Sessione 9
+Aggiunta logo e animazione con il passaggio del mouse nella Home.

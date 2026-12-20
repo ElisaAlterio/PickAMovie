@@ -35,7 +35,13 @@
 
     <!-- Navbar a pillola sticky (visibile da 1280px) -->
     <nav class="desktop-nav" aria-label="Navigazione principale desktop">
-      <a href="index.html" class="desktop-brand">Pick A Movie</a>
+      <a href="index.html" class="desktop-brand" aria-label="Pick A Movie, torna alla home">
+  <svg class="brand-logo" viewBox="40 52 475 153" aria-hidden="true" focusable="false">
+    <path class="logo-letter" d="M119.98 56.5806C130.688 56.5806 139.931 58.4929 147.707 62.3174C155.611 66.1419 161.667 71.4962 165.874 78.3804C170.208 85.137 172.376 92.9773 172.376 101.901C172.376 110.825 170.208 118.729 165.874 125.613C161.667 132.37 155.611 137.66 147.707 141.485C139.931 145.309 130.688 147.222 119.98 147.222H55.5365V125.422H119.023C127.692 125.422 134.449 123.318 139.293 119.111C144.265 114.905 146.751 109.168 146.751 101.901C146.751 94.6346 144.265 88.8978 139.293 84.6908C134.449 80.4839 127.692 78.3804 119.023 78.3804H58.0225L69.3048 65.7595V200H44.063V56.5806H119.98Z"/>
+    <path class="logo-letter" d="M511.01 56.5806V200H486.915V64.2297L494.756 64.6121L428.018 200H401.055L334.317 64.8033L342.157 64.4209V200H318.063V56.5806H356.691L420.942 189.1H408.322L472.382 56.5806H511.01Z"/>
+    <path class="logo-play" fill-rule="evenodd" d="M310 129L179.5 200.88L179.5 57.1199L310 129Z M239.499 147.692C233.031 152.954 231.459 153.587 225.947 154.192C220.436 154.798 215.168 153.883 211.472 151.716C208.018 149.691 206.544 148.002 204.08 144.287C201.616 140.573 201 134.073 201 131.597C201 127.882 201.86 123.108 204.696 118.596C209.206 111.421 214.73 108.947 223.175 109.001C231.512 109.054 237.062 112.932 242.579 119.215C247.199 124.477 250.278 131.906 250.278 131.906C250.278 131.906 245.967 142.43 239.499 147.692Z"/>
+  </svg>
+</a>
 
       <ul class="desktop-nav-list">
         <li><a href="index.html" aria-current="page">Home</a></li>
@@ -100,11 +106,11 @@
     </ul>
   </nav>
 
-   <main id="contenuto-principale">
+   <main id="contenuto-principale" data-csv="https://docs.google.com/spreadsheets/d/e/2PACX-1vTK1Xe-emIYVqYfUfsYLvL-jIezsBOpfLXChoqzJY6rf9mYNQ_5iouNtxZAygBEmeaXVHHzSdpsZnL8/pub?gid=1687286225&single=true&output=csv">
     <!-- SEZIONE HERO A TUTTO SCHERMO -->
     <section class="hero-stage" aria-label="Presentazione del sito">
       <div class="hero-backdrop-placeholder" aria-hidden="true">
-        <!-- Qui andrà il contenitore con le locandine che scorrono -->
+        <div class="hero-backdrop-placeholder hero-posters" aria-hidden="true"></div>
       </div>
       <h1 class="hero-center-title">Pick A Movie</h1>
       <a href="#intro" class="scroll-hint" aria-label="Scorri verso il basso per leggere la presentazione">
@@ -164,6 +170,7 @@
   </div>
 </footer>
 
-  <script src="script.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+ <script src="script.js"></script>
 </body>
 </html>
